@@ -128,76 +128,304 @@ export function createCoast(canvas: HTMLCanvasElement) {
       });
     });
   }
-  function party() {
-    coast(true);
-    for(let j=0;j<2;j++) {
-      const start=h*(.1+j*.06);
-      for(let i=0;i<38;i++) {
-        const a=w*i/37, b=start+sin(i*PI/37+j)*h*.14;
-        line(a,b,a+w/37,start+sin((i+1)*PI/37+j)*h*.14,ink,2);
-        if(i%2) {
-          line(a,b,a,b+11,ink,2); glow(a,b+15,17+5*sin(t*2+i));
-          oval(a,b+15,4,6,paper);
-        }
+  function dancer(id:number) {
+    const phase=t*3.45+id*1.73;
+    const sway=sin(phase), step=cos(phase);
+    const woman=id%2===0;
+    const shirt=[paper,sea,mist,paper,deep][id%5];
+    const skin=id%3===0?mist:paper;
+    const hipX=10*sway, hipY=-119+6*cos(phase*2);
+    const dress=woman && id%3!==1;
+    oval(0,1,47,5,ink+"90");
+    for(const side of [-1,1]) {
+      const lift=max(0,side*step)**3;
+      const foot=side*(26+12*lift)+hipX*.28;
+      const ankle=-8-14*lift;
+      const knee=foot*.53+hipX*.5+10*step;
+      const bend=(hipY+ankle)*.5+4;
+      const legs=dress?mist:ink;
+      line(hipX+side*10,hipY,knee,bend,ink,21);
+      line(knee,bend,foot,ankle,ink,15);
+      line(hipX+side*10,hipY,knee,bend,legs,17);
+      line(knee,bend,foot,ankle,legs,11);
+      if(!dress) {
+        line(hipX+side*14,hipY+5,knee+side*7,bend,sea,1.7);
+        line(knee+side*5,bend,foot+side*4,ankle,sea,1.4);
       }
-    }
-    for(let j=0;j<4;j++) {
-      at(x+(j-1.5)*102*scale,y+135*scale,scale,.55*sin(t*.62+j),()=>{
-        path("M0 0 L-125 -900 L140 -900Z",paper+"23","");
+      at(foot,ankle,1,side*.16*lift,()=>{
+        ctx.scale(side,1);
+        path("M-7 -4 L5 -4 Q10 0 18 2 L20 7 H-7Z",ink);
+        line(-6,6,18,6,paper,2.3);
       });
     }
-    // Silhouettes on two planes, with independent shoulders, elbows and wrists.
-    for(let i=0;i<17;i++) {
-      const k=i<10?.65:1;
-      at(x+((i<10?i-5:i-13)*119)*scale,y+(i<10?114:181)*scale,k*scale,.08*sin(t*2+i),()=>{
-        const c=i<10?deep:ink;
-        const beat=sin(t*3+i);
-        at(0,beat*8,1,.09*beat,()=>{
-          path("M-48 330 Q-24 121 -47 39 Q-51 10 -13 2 L-11 -16 L11 -16 L13 3 Q57 10 47 47 Q31 133 56 330Z",c,c);
-          oval(0,-35,23,31,c,c);
-          if(i%2) path("M-22 -22 Q-39 -74 2 -70 Q34 -69 26 -26 L43 9 Q0 5 -14 -26Z",c,c);
-          for(const side of [-1,1]) {
-            at(side*36,29,1,side*(.63+.45*sin(t*2+i)),()=>{
-              line(0,0,0,-75,c,21);
-              at(0,-75,1,-side*(.73+.46*beat),()=>{
-                line(0,0,0,-72,c,14);
-                oval(0,-80,8,14,c);
-                for(let j=-2;j<=2;j++) line(j*3,-86,j*5,-94-9*noise(j+i),c,3.1);
-                line(-5,-60,5,-60,mist,2);
-              });
-            });
-          }
-          path("M-41 32 Q-25 93 -30 133 M-20 -44 Q-17 -65 7 -63","",mist+"87",1.6);
+    at(hipX,hipY,1,.13*sway,()=>{
+      if(woman) {
+        at(-8,-108,1,.22*step,()=>{
+          if(id%3===0) path("M3 0 Q-28 -15 -27 12 Q-27 43 -44 45 Q-8 52 -9 15Z",ink);
+          else if(id%3===2) path("M-8 3 Q-22 33 -29 47 Q3 57 29 38 L22 0Z",ink);
+          else oval(1,-13,11,10,ink);
         });
+      }
+      for(const side of [-1,1]) {
+        const raised=(id+side+2)%3!==0;
+        const angle=phase+side*.75;
+        const elbow=side*(47+9*sin(angle));
+        const elbowY=-71+(raised?-14:29)+13*cos(angle);
+        const hand=elbow+side*(raised?9+12*cos(angle):-6+10*sin(angle));
+        const handY=elbowY+(raised?-39:31)+7*sin(angle);
+        line(side*18,-72,elbow,elbowY,ink,15);
+        line(elbow,elbowY,hand,handY,ink,12);
+        line(side*18,-72,elbow,elbowY,woman?skin:shirt,11);
+        line(elbow,elbowY,hand,handY,skin,8);
+        at(hand,handY,1,(raised?0:PI)+.3*cos(angle),()=>{
+          oval(0,-3,5,7,skin,ink,1);
+          for(let j=-1;j<=2;j++) line(j*2,-6,j*3,-11-(j===0?5:0),skin,1.8);
+          line(-5,3,5,3,deep,2);
+        });
+      }
+      path("M-7 -99 L-8 -79 L-17 -75 L0 -61 L15 -76 L7 -81 L6 -97Z",skin);
+      path(woman?"M-22 -77 L-10 -81 Q0 -62 11 -81 L21 -76 Q27 -55 15 -31 L22 0 H-22 L-15 -32Z":"M-28 -74 L-10 -81 L0 -71 L10 -81 L28 -74 L23 -35 L27 3 L-26 3Z",shirt);
+      if(dress) path("M-16 -25 Q-27 0 -42 36 Q0 51 42 35 L16 -25Z",shirt);
+      path("M-14 -54 L-10 -34 L9 -29 M-13 -17 L-24 28 M9 -16 L18 32","",deep+"85",1.4);
+      if(!woman) path("M-11 -81 L-5 -65 L0 -72 L6 -65 L11 -81 M0 -71 V-23","",ink,1.4);
+      at(0,-101,1,.13*cos(phase),()=>{
+        if(id%2) ctx.scale(-1,1);
+        path("M-15 -9 Q-11 -24 8 -17 Q17 -13 15 -2 L17 4 L14 5 Q11 20 3 19 L-10 12 L-15 3Z",skin,ink,1.7);
+        oval(-13,2,3,5,skin,ink,1);
+        path(woman?"M-15 3 Q-27 -17 -8 -22 Q10 -30 18 -8 Q8 -8 1 -15 Q-6 -6 -11 -5 L-11 13Z":"M-14 2 L-20 -13 L-15 -12 L-18 -20 L-9 -18 Q8 -29 19 -15 L15 -8 L-5 -11 L-11 2Z",ink);
+        path("M-4 -3 L1 -4 M9 -4 L13 -3 M5 0 L7 5 H4 M0 9 Q5 13 10 8","",ink,1.2);
+        oval(-1,0,1.2,1.1,ink); oval(11,0,1.1,1.1,ink);
+        if(woman) oval(-13,9,2.6,4,"",paper,1.4);
+        else if(id%3===0) path("M-10 6 Q4 18 13 7 Q9 25 -2 17Z",ink);
+        path("M-14 -12 Q-7 -21 4 -19","",sea,1.7);
       });
-    }
+    });
   }
-  function dine() {
-    coast(true);
-    ctx.fillStyle=deep; ctx.fillRect(0,y+134*scale,w,h);
+
+  function party() {
+    const floor=y+56*scale;
+    wash(0,floor,ink,deep);
+    wash(floor,h,sea,ink);
+    const rhythm=t*3.45;
+    for(let i=-13;i<=13;i++) {
+      line(x+i*69*scale,floor,x+i*240*scale,h,mist+"80",1.4);
+      line(x+i*128*scale,0,x+i*69*scale,y-186*scale,sea,1.7);
+    }
+    for(let i=0;i<14;i++) {
+      const b=floor+i*i*6*scale;
+      if(b<h) line(0,b,w,b,mist+"80",1.3);
+    }
     at(x,y,scale,0,()=>{
-      path("M-1500 135 H1500 M-900 150 H1100","",ink,3);
-      for(let i=0;i<50;i++) line(-440+noise(i)*780,158+i*4,-399+noise(i)*780,157+i*4,mist+"6c");
-      path("M-205 149 V-3 C-206 -50 -179 -48 -179 -98 V-206 H-149 V-98 C-149 -50 -122 -51 -122 -3 V149 Q-160 159 -205 149Z",ink);
-      path("M-204 -2 Q-170 6 -123 -2 V90 Q-170 98 -204 90Z",mist);
-      path("M-190 -21 Q-189 -42 -172 -61 L-171 -188 M-155 -192 V-103 M-198 99 V134","",paper,3);
-      hatch(-180,12,13,58);
-      oval(-164,44,19,23,deep);
-      for(const s of [-1,1]) {
-        at(16+s*70,169,1,-s*(.065+.065*sin(t*1.6)),()=>{
-          path("M-35 0 Q-5 -2 -3 -14 L-3 -101 C-60 -114 -50 -172 -34 -211 L34 -211 C50 -172 60 -114 3 -101 L3 -14 Q5 -2 35 0Z",paper+"39",paper,2.6);
-          path("M-43 -158 Q0 -150 43 -158 C41 -88 -41 -88 -43 -158Z",ink);
-          oval(0,-210,34,5,"",paper);
-          path("M-34 -176 Q-45 -132 -19 -120 M32 -168 L30 -143","",paper,3);
+      // Ceiling truss, recessed LED panels and moving lights.
+      path("M-1800 -195 H1800 V-169 H-1800Z",ink);
+      for(let i=-18;i<18;i++) {
+        const a=i*45;
+        line(a,-193,a+22,-171,sea,2);
+        line(a+22,-171,a+45,-193,sea,2);
+        line(a,-152,a,34,ink,3);
+        if(Math.abs(i)>4) line(a+4,-144,a+4,24,sea,2);
+      }
+      for(let j=-2;j<=2;j++) {
+        const a=j*145;
+        at(a,-167,1,.59*sin(t*.93+j*1.72),()=>{
+          path("M-10 11 L-114 344 H113 L10 11Z",paper+"29","");
+          path("M-18 -3 H18 L13 20 H-13Z",ink);
+          oval(0,20,13,4,paper);
+          glow(0,22,38);
         });
       }
-      path("M153 154 V20 H200 V154Z",mist);
-      hatch(181,24,6,111);
-      glow(175,0,126+9*sin(5*t));
-      at(175,18,1,.14*sin(t*5),()=>path("M0 0 C-21 -6 -4 -31 3 -48 Q25 -7 0 0",paper,paper));
-      oval(5,237,209,39,mist,ink,3);
-      oval(5,230,165,24,paper,deep);
-      for(let i=0;i<7;i++) oval(-85+i*26,221+10*sin(i),25,12,i%2?sea:deep,ink);
+      for(let i=-31;i<=31;i++) {
+        const b=-124+6*sin(t+i);
+        oval(i*13,b,1.9,1.9,paper+"bb");
+      }
+      for(const side of [-1,1]) {
+        at(side*213,-28,1,0,()=>{
+          path("M-44 -82 H44 V81 H-44Z",ink);
+          for(const b of [-44,29]) {
+            oval(0,b,32,32,deep,sea,3);
+            oval(0,b,25,25,ink,mist,1);
+            oval(0,b,11+2*sin(rhythm),11+2*sin(rhythm),sea,ink);
+          }
+        });
+      }
+      // DJ with headphones behind the mixing desk.
+      at(0,-107+3*sin(rhythm),1,.07*sin(rhythm),()=>{
+        path("M-49 61 L-42 26 L-14 14 H15 L41 26 L51 61Z",ink);
+        path("M-17 16 L0 40 L16 16",mist);
+        oval(0,-3,16,21,mist,ink);
+        path("M-18 -3 Q-22 -32 5 -26 Q21 -25 16 -8 L-6 -12Z M-14 -4 H14 V2 H-14Z",ink);
+        path("M-20 0 Q-24 -32 0 -32 Q24 -32 20 0","",paper,3);
+        for(const side of [-1,1]) oval(side*19,0,5,10,sea,ink,2);
+        path("M-36 34 L-45 6 L-21 0","",ink,12);
+        line(-26,0,-20,-1,mist,7);
+      });
+      path("M-153 -56 H153 V48 H-153Z",ink);
+      line(-152,-56,152,-56,paper,3);
+      for(let i=-18;i<=18;i++) {
+        const a=i*8;
+        line(a,13,a,-10-26*sin(rhythm+i*.7)**2,i%3?mist:sea,4);
+      }
+      for(let i=0;i<100;i++) {
+        const a=noise(i)*860-430+8*sin(t+i);
+        const b=(noise(i+133)*420+t*26)%420-230;
+        line(a,b,a+4*sin(i+t),b+4*cos(i+t),paper+"b8",1.6);
+      }
+      for(let i=0;i<10;i++) {
+        at((i-4.5)*101,89,.61,0,()=>dancer(i+5));
+      }
+      for(let i=0;i<5;i++) {
+        const size=[.94,1.09,1.07,1.12,.98][i];
+        at((i-2)*119,210-13*Math.abs(i-2),size,0,()=>dancer(i));
+      }
+    });
+  }
+  function restaurant() {
+    wash(0,h,ink,sea);
+    wash(y+4*scale,h,deep,ink);
+    at(x,y,scale,0,()=>{
+      for(let i=-10;i<=10;i++) {
+        line(i*134,5,i*370,870,sea,1.3);
+        at(i*195,-7,1,0,()=>{
+          path("M-85 0 V-154 A85 85 0 0 1 85 -154 V0Z",deep,mist,2);
+          path("M-74 0 V-154 A74 74 0 0 1 74 -154 V0Z",ink,sea,3);
+          for(let j=-2;j<=2;j++) line(j*28,-198+7*j*j,j*28,-6,deep,3);
+          for(let j=0;j<18;j++) {
+            const a=noise(j+i*18)*134-67;
+            oval(a,-34-noise(j+20)*95,1.7,1.7,mist);
+          }
+          line(-73,-145,73,-145,deep,4);
+          line(97,-800,97,-191,ink,3);
+          glow(97,-182,75);
+          path("M76 -180 L86 -208 H108 L118 -180Z",mist);
+          oval(97,-180,20,4,paper);
+        });
+      }
+      for(let i=0;i<12;i++) line(-2000,i*i*7,2000,i*i*7,sea,1);
+      // Guests seated at smaller tables along the back wall.
+      for(let i=-5;i<=6;i++) at(i*183,-60,.86,0,()=>{
+        for(const side of [-1,1]) {
+          at(side*52,0,1,.08*sin(t*2+i+side),()=>{
+            path("M-21 70 V-2 Q-17 -22 2 -19 Q24 -18 25 16 V70Z",ink);
+            oval(0,-32,12,16,mist,ink);
+            path("M-13 -29 Q-17 -51 0 -51 Q16 -51 14 -37 L4 -41Z",ink);
+            if(side===1) oval(11,-39,8,9,ink);
+            line(0,-4,-side*29,9,sea,8);
+          });
+        }
+        path("M-48 9 H48 L56 74 Q0 83 -56 74Z",sea);
+        oval(0,9,48,10,mist,ink);
+        line(0,8,0,-14,paper,3);
+        glow(0,-16,19);
+      });
+      // Counter-swing the legs while keeping each serving tray level.
+      for(let n=0;n<2;n++) {
+        const travel=(t*55+n*425)%850;
+        at(travel-425,-26,.86,0,()=>{
+          ctx.globalAlpha=min(1,travel/95,(850-travel)/95);
+          const step=sin(travel*.069);
+          for(const leg of [-1,1]) {
+            line(leg*6,-74,leg*24*step,-6,ink,12);
+            line(leg*24*step,-4,leg*24*step+11,-4,ink,7);
+          }
+          at(0,-80+2*step*step,1,0,()=>{
+            path("M-20 10 L-23 -46 L-7 -56 H8 L22 -46 L16 10Z",paper);
+            path("M-19 6 L-18 -49 L0 -17 L18 -49 L16 6Z M-8 -54 L8 -47 V-54 L-8 -47Z",ink);
+            oval(0,-73,13,17,mist,ink);
+            path("M-13 -68 Q-19 -97 4 -92 L16 -82 L-3 -80Z",ink);
+            path("M-18 -42 L-29 -14 L-9 -3 M17 -42 L30 -19 L54 -47","",ink,13);
+            path("M-18 -42 L-29 -14 L-9 -3 M17 -42 L30 -19 L54 -47","",paper,8);
+            path("M34 -51 A23 21 0 0 1 80 -51Z",mist);
+            oval(57,-74,3,3,paper);
+            line(26,-50,89,-50,paper,4);
+          });
+        });
+      }
+    });
+  }
+
+  function diner(id:number,toast:number) {
+    const woman=id===0 || id===2;
+    const jacket=[deep,ink,sea,deep][id];
+    const skin=id===0 || id===3?mist:paper;
+    const nod=.055*sin(t*2+id)+toast*.09;
+    path("M-42 128 L-53 28 Q-53 5 -34 5 H-9 V123Z",sea,ink,3);
+    if(id===0 || id===3) path("M-40 124 L-48 225 M14 124 L31 220","",ink,7);
+    path("M-30 107 L-26 36 Q-22 21 -7 19 L13 24 Q28 30 30 108Z",jacket);
+    path("M-10 1 L-9 25 L9 39 L14 27 L9 7Z",skin);
+    if(!woman) {
+      path("M-10 20 L17 70 L18 29 L10 24 L7 35Z",paper);
+      path("M-17 27 L-21 45 L-11 49 L-16 53 L13 82","",mist,1.5);
+    }
+    at(0,0,1,nod,()=>{
+      if(woman) {
+        path("M-9 -24 Q-30 -21 -24 4 Q-21 20 -39 48 Q-7 49 -1 19 L5 -20Z",ink);
+        if(id===2) oval(-21,-19,11,12,ink);
+      }
+      path("M-15 3 Q-23 -24 -1 -26 Q19 -27 18 -6 L23 0 L18 3 Q18 19 6 18 L-7 11Z",skin);
+      path(woman?"M-16 11 Q-35 -14 -13 -27 Q9 -38 19 -16 L7 -21 Q5 -9 -8 -4 L-11 14Z":"M-15 6 L-21 -14 L-15 -16 L-20 -22 Q6 -38 22 -24 L16 -15 L-4 -17 L-8 3Z",ink);
+      path("M5 -9 L13 -10 M7 -5 L12 -4 M9 6 Q12 10 17 6","",ink,1.6);
+      path("M-18 -12 Q-10 -25 5 -23","",sea,2);
+      if(woman) oval(-9,8,2.5,5,"",paper,1.8);
+      if(id===3) path("M-6 3 Q6 17 17 9 Q13 25 -3 13Z",ink);
+    });
+    // At the top of the toast the two glass rims meet halfway across the pair.
+    const handX=45+19*toast, handY=69-47*toast;
+    const elbowX=12+13*toast, elbowY=84-19*toast;
+    for(const [color,width] of [[ink,19],[woman?skin:jacket,14]] as const) {
+      line(-12,38,elbowX,elbowY,color,width);
+      line(elbowX,elbowY,handX,handY,color,width-3);
+    }
+    line(-16,41,elbowX-4,elbowY,mist,1.5);
+    at(handX,handY,1,.18*toast,()=>{
+      path("M-10 13 H10 M0 13 V-12 C-16 -14 -13 -31 -10 -39 H10 C13 -31 16 -14 0 -12",paper+"50",paper,2);
+      path("M-11 -27 Q0 -24 11 -27 Q10 -14 0 -13 Q-11 -15 -11 -27Z",ink,ink,1);
+      oval(0,-39,10,2,"",paper,1.3);
+      line(-8,-34,-8,-29,paper,1.6);
+    });
+    oval(handX-2,handY,7,6,skin,ink,1.5);
+  }
+
+  function dine() {
+    restaurant();
+    at(x,y,scale,0,()=>{
+      oval(0,220,301,32,ink+"99");
+      for(let pair=0;pair<2;pair++) {
+        const toast=min(1,max(0,.57+.62*sin(t*1.85-pair*.58)));
+        const center=pair?151:-151;
+        for(let j=0;j<2;j++) {
+          const side=j?1:-1;
+          at(center+side*81,-44,1,0,()=>{
+            ctx.scale(-side,1);
+            diner(pair*2+j,toast);
+          });
+        }
+        if(toast>.94) at(center,-66,1,0,()=>{
+          path("M-6 -8 L-13 -17 M0 -10 V-23 M6 -8 L13 -17","",paper,2);
+          glow(0,0,28);
+        });
+      }
+      path("M-229 95 H229 L247 185 Q241 213 157 222 L125 218 Q-11 246 -162 218 Q-241 210 -248 182Z",mist,ink,3);
+      for(let j=-6;j<=6;j++) {
+        const a=j*36;
+        line(a,135,a*1.09,224-j*j*1.03,sea,2);
+        line(a+5,142,a*1.09+7,219-j*j,paper,2);
+      }
+      oval(0,91,231,64,paper,ink,3);
+      oval(0,91,219,58,"",sea,1);
+      for(const side of [-1,1]) for(const front of [-1,1]) {
+        at(side*(front>0?153:88),front>0?104:59,1,0,()=>{
+          oval(0,0,41,12,mist,ink);
+          oval(0,-2,32,8,paper,sea);
+          for(let i=-2;i<=2;i++) oval(i*8,-4+sin(i)*2,8,4,i%2?sea:deep);
+          line(45,-10,48,10,ink,2);
+          line(-46,-8,-48,11,ink,2);
+        });
+      }
+      oval(0,94,24,6,deep);
+      path("M-9 91 V36 H9 V91Z",mist);
+      line(-4,40,-4,87,paper,3);
+      glow(0,24,77+5*sin(t*6));
+      at(0,35,1,.15*sin(t*5),()=>path("M0 0 Q-14 -6 0 -26 Q13 -7 0 0",paper,paper));
     });
   }
   function underwater() {
@@ -559,5 +787,10 @@ export function createCoast(canvas: HTMLCanvasElement) {
   }
   return {draw,dispose(){paths.clear(); outgoing.width=incoming.width=canvas.width=0;}};
 }
+
+
+
+
+
 
 

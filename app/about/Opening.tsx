@@ -8,6 +8,8 @@ import styles from "./opening.module.css";
 const chapters = site.intro.scenes;
 const last = chapters.length - 1;
 const captions = chapters.map(chapter => chapter.text as string);
+captions[0] = "Join the crowd on the club dance floor as the DJ takes over for the night.";
+captions[1] = "Raise a glass over a candlelit dinner in the hotel restaurant.";
 captions[2] = "Scuba dive through shafts of light and follow the fish beneath the waves.";
 captions[4] = "Watch the lighthouse sweep across the bay from your apartment balcony.";
 captions[6] = "Watch the floats drift across the pool as ripples catch the afternoon light.";
@@ -119,5 +121,7 @@ export default function Opening() {
     </main>
   );
 }
+
+
 
 
