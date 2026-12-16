@@ -184,6 +184,11 @@ button { font: inherit; cursor: pointer; }
 .bubble { animation: bubble 7s ease-in infinite; }
 @keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-820px); opacity: 0; } }
 .bob { animation: bob 3s ease-in-out infinite alternate; }
+.kick { transform-box: fill-box; transform-origin: 100% 30%; animation: kick .9s ease-in-out infinite alternate; }
+@keyframes kick { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.dbubble { transform-box: fill-box; animation: dbubble 2.75s ease-out infinite; }
+@keyframes dbubble { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(14px, -260px); opacity: 0; } }
+.torch { animation: glow 3s ease-in-out infinite alternate; }
 @keyframes bob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
 .drift { animation: drift 40s linear infinite alternate; }
 @keyframes drift { to { transform: translateX(260px); } }

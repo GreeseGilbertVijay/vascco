@@ -68,7 +68,10 @@ export default function Intro() {
             .to(act(1, "glassB"), { x: -34, rotation: -8, svgOrigin: "880 638", smoothOrigin: false, duration: 0.6 }, "<")
             .to(act(1, "cloche"), { y: -90, rotation: -12, svgOrigin: "1225 632", smoothOrigin: false, duration: 0.8 }, `${at}+=0.5`);
         },
-        (tl, at) => { tl.fromTo(act(2, "turtle"), { x: -200 }, { x: 1700, duration: 2.6 }, at); },
+        (tl, at) => {
+          tl.fromTo(act(2, "turtle"), { x: -200 }, { x: 1700, duration: 2.6 }, at)
+            .fromTo(act(2, "divers"), { x: -560, y: -40 }, { x: 760, y: 60, duration: 2.6, ease: "none" }, at);
+        },
         (tl, at) => {
           tl.fromTo(act(3, "couple"), { x: 0, scale: 1 }, { x: 640, scale: 0.72, svgOrigin: "260 760", smoothOrigin: false, duration: 2.2 }, at)
             .to(act(3, "step"), { opacity: 0.85, duration: 0.1, stagger: 0.12 }, at)

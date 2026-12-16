@@ -190,6 +190,47 @@ function Fish({ x, y, s = 1, flip = false, color, dur, delay }: { x: number; y: 
   );
 }
 
+/** Scuba diver swimming to the right; origin at the chest. */
+function Diver({ x, y, s = 1, suit, tank, torch = false, delay = 0 }: { x: number; y: number; s?: number; suit: string; tank: string; torch?: boolean; delay?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <Loop cls="bob" delay={delay}>
+        {torch && <polygon className="fl torch" points="128,22 520,-60 560,150" fill="url(#gTorch)" />}
+        {/* kicking legs + fins (pivot at the hip) */}
+        <Loop cls="kick" delay={delay}>
+          <path className="fl" d="M-100 -6 L-150 -26 L-146 6 Z" fill="#ff4d00" />
+          <L d="M-18 -8 L-60 -14 L-100 -6 M-100 -6 L-150 -26 L-146 6 Z" w={2.5} />
+        </Loop>
+        <Loop cls="kick" delay={delay - 0.45}>
+          <path className="fl" d="M-98 14 L-146 4 L-136 34 Z" fill="#ff4d00" />
+          <L d="M-18 4 L-58 12 L-98 14 M-98 14 L-146 4 L-136 34 Z" w={2.5} />
+        </Loop>
+        {/* body in wetsuit */}
+        <path className="fl" d="M74 -20 C40 -28 0 -24 -22 -12 C-28 -2 -20 8 0 10 C30 14 58 10 76 4 Z" fill={suit} />
+        <L d="M74 -20 C40 -28 0 -24 -22 -12 C-28 -2 -20 8 0 10 C30 14 58 10 76 4" w={2.5} />
+        {/* tank */}
+        <rect className="fl" x="-4" y="-44" width="66" height="20" rx="10" fill={tank} />
+        <rect className="ln" x="-4" y="-44" width="66" height="20" rx="10" pathLength={1} />
+        <L d="M62 -34 H72 M66 -40 V-28 M70 -34 C96 -44 116 -22 106 4" w={1.8} />
+        {/* head, mask, regulator */}
+        <circle className="fl" cx="92" cy="-8" r="17" fill={suit} />
+        <circle className="ln" cx="92" cy="-8" r="17" pathLength={1} />
+        <rect className="fl" x="98" y="-18" width="16" height="12" rx="4" fill="#9fe7ff" />
+        <rect className="ln" x="98" y="-18" width="16" height="12" rx="4" pathLength={1} />
+        <circle className="fl" cx="106" cy="5" r="5" fill="#1a1a1a" />
+        {/* arm reaching forward */}
+        <L d="M60 -2 L94 20 L126 22" w={2.5} />
+        {torch && <rect className="fl" x="118" y="16" width="14" height="10" rx="2" fill="#ffe28a" />}
+        {/* exhaled bubbles */}
+        {[0, 1, 2, 3, 4].map((k) => (
+          <circle key={k} className="fl dbubble" cx={110 + (k % 2) * 6} cy="-4" r={3 + (k % 3) * 2} fill="none" stroke="#d9f6ff" strokeOpacity=".85" strokeWidth="1.5"
+            style={{ animationDelay: `${delay - k * 0.55}s` }} />
+        ))}
+      </Loop>
+    </g>
+  );
+}
+
 export function Underwater() {
   return (
     <g className="scene sc-under">
@@ -232,6 +273,11 @@ export function Underwater() {
       {[0, 1, 2, 3, 4].map((k) => (
         <Fish key={k} x={(k % 3) * 46} y={200 + k * 22} s={0.45} color="#ffe28a" dur={20} delay={-14 - k * 0.15} flip />
       ))}
+      {/* scuba divers — glide across with scroll */}
+      <g data-act="divers">
+        <Diver x={360} y={340} s={1.15} suit="#12324a" tank="#ffd35c" torch />
+        <Diver x={130} y={430} s={0.85} suit="#2b2357" tank="#ff9f59" delay={-1.2} />
+      </g>
       {/* turtle — swims across with scroll */}
       <g data-act="turtle">
         <g transform="translate(0 500)">
@@ -475,6 +521,7 @@ export function SceneDefs() {
       {lin("gParty", [[0, "#0d0722"], [0.6, "#2a1052"], [1, "#4a1a5e"]])}
       {lin("gWine", [[0, "#1e0f0c"], [0.7, "#4a2018"], [1, "#5e2c1e"]])}
       {lin("gSea", [[0, "#2ba6c8"], [0.45, "#0b5a80"], [1, "#03223a"]])}
+      {lin("gTorch", [[0, "#fff6c8", 0.5], [1, "#fff6c8", 0]], 1, 0)}
       {lin("gBeach", [[0, "#9fd4ee"], [0.5, "#ffe6c4"], [1, "#ffe6c4"]])}
       {lin("gSunset", [[0, "#34336b"], [0.35, "#a8577a"], [0.58, "#ffb17e"], [1, "#ffc98b"]])}
       {lin("gGold", [[0, "#f59f5d"], [0.55, "#fdd9a0"], [1, "#fdd9a0"]])}
