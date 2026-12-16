@@ -274,6 +274,10 @@ export default function Sections() {
 
       {/* FOOTER */}
       <footer className="footer wrap">
+        <a href="#top" className="footer-logo" aria-label="Vascco — back to top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
+        </a>
         <div className="footer-top">
           <span>{site.footer.line}</span>
           <nav aria-label="Footer">{site.nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}</nav>

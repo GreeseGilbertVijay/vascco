@@ -29,7 +29,10 @@ export default function Header() {
   return (
     <>
       <header className={`header${scrolled ? " scrolled" : ""}${hidden && !open ? " hidden" : ""}`}>
-        <a href="#top" className="brand">vascco<i>.</i></a>
+        <a href="#top" className="brand" aria-label="Vascco home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
+        </a>
         <nav aria-label="Main">
           {site.nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
         </nav>

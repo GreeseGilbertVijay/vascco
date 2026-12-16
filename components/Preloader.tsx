@@ -41,7 +41,8 @@ export default function Preloader() {
       <div className="guide" style={{ left: "calc(50% + 230px)" }} aria-hidden />
       <div className="row top"><span>{site.name}</span><span>Design · Build · Deliver</span></div>
       <div className="center">
-        <div className="logo">vascco<i>.</i></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="logo" src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
         <p className="copy">{site.tagline[0]}<br /><span>{site.tagline[1]}</span></p>
         <div className="bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>
         <div className="pct">{pct}%</div>
