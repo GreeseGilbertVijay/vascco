@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 
 /** Fixed header: hides on scroll down, returns on scroll up; circular clip-path mobile menu. */
-export default function Header() {
+export default function Header({ home = true }: { home?: boolean }) {
+  const link = (href: string) => !home && href.startsWith("#") ? "/" + href : href;
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
@@ -29,21 +30,21 @@ export default function Header() {
   return (
     <>
       <header className={`header${scrolled ? " scrolled" : ""}${hidden && !open ? " hidden" : ""}`}>
-        <a href="#top" className="brand" aria-label="Vascco home">
+        <a href={home ? "#top" : "/"} className="brand" aria-label="Vascco home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
         </a>
         <nav aria-label="Main">
-          {site.nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          {site.nav.map((n) => <a key={n.href} href={link(n.href)}>{n.label}</a>)}
         </nav>
-        <a href={site.hero.cta.href} className="btn">{site.hero.cta.label} <span className="arrow">→</span></a>
+        <a href={link(site.hero.cta.href)} className="btn">{site.hero.cta.label} <span className="arrow">→</span></a>
         <button className="menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span />
         </button>
       </header>
       <div className="menu-panel" aria-hidden={!open} inert={!open}>
         {site.nav.map((n, i) => (
-          <a key={n.href} href={n.href} onClick={() => setOpen(false)}>
+          <a key={n.href} href={link(n.href)} onClick={() => setOpen(false)}>
             <span style={{ transitionDelay: open ? `${0.25 + i * 0.07}s` : "0s" }}>{n.label}</span>
           </a>
         ))}
