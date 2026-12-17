@@ -1,5 +1,6 @@
 ﻿const { sin, cos, PI, min, max } = Math;
-const ink = "#102c43", deep = "#224765", sea = "#507d9a", mist = "#a4bfcd", paper = "#e5eced";
+// Duotone: graphite navy through slate blue to cool grey and paper white.
+const ink = "#17222e", deep = "#2f4a63", sea = "#6a8197", mist = "#aeb6bd", paper = "#e8e6e0";
 const noise = (i: number) => {
   const n = sin(i * 45.12 + 3) * 9786.23;
   return n - Math.floor(n);
@@ -7,17 +8,53 @@ const noise = (i: number) => {
 
 export function createCoast(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
+  // Paper: speckled tooth, short fibres and soft mottling.
   const grain = document.createElement("canvas");
-  grain.width = grain.height = 240;
+  grain.width = grain.height = 256;
   const texture = grain.getContext("2d")!;
-  const pixels = texture.createImageData(240,240);
+  const pixels = texture.createImageData(256,256);
   for (let i=0; i<pixels.data.length; i+=4) {
     const v = noise(i) > .5 ? 255 : 0;
-    pixels.data.set([v,v,v,noise(i+1)*23],i);
+    pixels.data.set([v,v,v,noise(i+1)*28],i);
   }
   texture.putImageData(pixels,0,0);
+  texture.lineCap = "round";
+  for (let i=0; i<260; i++) {
+    const a = 12+noise(i+7)*232, b = 12+noise(i+19)*232, turn = noise(i+31)*PI*2, len = 3+noise(i+43)*9;
+    texture.strokeStyle = i%2 ? "#ffffff" : ink;
+    texture.globalAlpha = .05+noise(i+55)*.09;
+    texture.lineWidth = .5+noise(i+67)*.6;
+    texture.beginPath();
+    texture.moveTo(a,b);
+    texture.quadraticCurveTo(a+cos(turn+.6)*len*.6,b+sin(turn+.6)*len*.6,a+cos(turn)*len,b+sin(turn)*len);
+    texture.stroke();
+  }
+  texture.globalAlpha = 1;
+  for (let i=0; i<16; i++) {
+    const a = 40+noise(i+80)*176, b = 40+noise(i+90)*176, r = 20+noise(i+100)*30;
+    const blot = texture.createRadialGradient(a,b,0,a,b,r);
+    blot.addColorStop(0, i%2 ? "#ffffff0d" : "#17222e0d");
+    blot.addColorStop(1, "#17222e00");
+    texture.fillStyle = blot;
+    texture.fillRect(a-r,b-r,2*r,2*r);
+  }
   const fiber = ctx.createPattern(grain,"repeat")!;
+  // Loose diagonal graphite hatching laid over opaque fills as minimal shading.
+  const hatchTile = document.createElement("canvas");
+  hatchTile.width = hatchTile.height = 48;
+  const hatching = hatchTile.getContext("2d")!;
+  hatching.strokeStyle = ink;
+  hatching.lineCap = "round";
+  for (let i=0; i<8; i++) for (const shift of [-48,0,48]) {
+    const a = i*6+noise(i)*3+shift;
+    hatching.globalAlpha = .05+.08*noise(i+9);
+    hatching.lineWidth = .6+noise(i+5)*.7;
+    hatching.beginPath(); hatching.moveTo(a-24,48); hatching.lineTo(a+24,0); hatching.stroke();
+  }
+  const shade = ctx.createPattern(hatchTile,"repeat")!;
   let w=0, h=0, t=0, x=0, y=0, scale=1;
+  // Lines "boil" a few times a second, like redrawn frames of hand animation.
+  let boil=0, marks=0;
   const paths = new Map<string,Path2D>();
   function at(a:number,b:number,s:number,angle:number,draw:()=>void) {
     ctx.save();
@@ -28,17 +65,28 @@ export function createCoast(canvas: HTMLCanvasElement) {
     ctx.restore();
   }
   function pen(path:Path2D,fill:string,stroke:string,size:number) {
-    if(fill) { ctx.fillStyle=fill; ctx.fill(path); }
+    const k=++marks;
+    const jx=noise(k*3.1+boil*17.7)-.5, jy=noise(k*5.7+boil*9.3)-.5;
+    if(fill) {
+      ctx.fillStyle=fill; ctx.fill(path);
+      if(fill.length===7) { ctx.fillStyle=shade; ctx.fill(path); }
+    }
     if(!stroke) return;
     ctx.strokeStyle=stroke;
-    ctx.lineWidth=size;
-    ctx.stroke(path);
-    // A second, lighter graphite pass with imperfect registration.
+    // Main pencil line, nudged a little on every boil frame.
     ctx.save();
-    ctx.globalAlpha*=.46;
-    ctx.translate(1.7,-1.1);
-    ctx.transform(1,.003,-.004,1,0,0);
-    ctx.lineWidth=size*.46;
+    ctx.translate(jx*1.3,jy*1.3);
+    ctx.lineWidth=size*(.8+.4*noise(k+boil*3));
+    ctx.stroke(path);
+    ctx.restore();
+    // A looser, broken construction line that skips on the paper's tooth.
+    ctx.save();
+    ctx.globalAlpha*=.5;
+    ctx.translate(1.6+jy*2.6,-1.1+jx*2.6);
+    ctx.transform(1,.004*jx,-.005*jy,1,0,0);
+    ctx.setLineDash([14+28*noise(k),2+5*noise(k+1)]);
+    ctx.lineDashOffset=k*7+boil*11;
+    ctx.lineWidth=size*.48;
     ctx.stroke(path);
     ctx.restore();
   }
@@ -62,7 +110,7 @@ export function createCoast(canvas: HTMLCanvasElement) {
   }
   function glow(a:number,b:number,r:number) {
     const g=ctx.createRadialGradient(a,b,0,a,b,r);
-    g.addColorStop(0,"#f6ffffac"); g.addColorStop(1,"#e5eced00");
+    g.addColorStop(0,"#f3f1ebac"); g.addColorStop(1,"#e8e6e000");
     ctx.fillStyle=g; ctx.fillRect(a-r,b-r,2*r,2*r);
   }
   function hatch(a:number,b:number,n:number,len:number,color=ink+"77") {
@@ -429,7 +477,7 @@ export function createCoast(canvas: HTMLCanvasElement) {
     });
   }
   function underwater() {
-    wash(0,h,"#92baca",ink);
+    wash(0,h,"#9fb0bf",ink);
     glow(x+120*scale,0,h*.65);
     for(let i=0;i<12;i++) at(noise(i)*w,0,h/760,.19+.13*sin(t*.38+i),()=>{
       path("M0 0 H39 L75 765 H-90Z",paper+"12","");
@@ -535,8 +583,8 @@ export function createCoast(canvas: HTMLCanvasElement) {
     at(0,-165,1,0,()=>{
       ctx.scale(cos(angle),1);
       const light=ctx.createLinearGradient(0,0,640,0);
-      light.addColorStop(0,"#f9ffffec");
-      light.addColorStop(1,"#edfaff00");
+      light.addColorStop(0,"#f4f2ecec");
+      light.addColorStop(1,"#f4f2ec00");
       ctx.fillStyle=light;
       ctx.beginPath(); ctx.moveTo(0,-5); ctx.lineTo(640,-109);
       ctx.lineTo(640,103); ctx.lineTo(0,5); ctx.fill();
@@ -718,38 +766,69 @@ export function createCoast(canvas: HTMLCanvasElement) {
   }
 
   const scenes=[party,dine,underwater,walk,stay,riding,pool];
-  // Each tile flips around its vertical axis. Scroll position drives both
-  // faces so reversing direction never restarts a transition.
+  // Scene changes are drawn in: a pencil scribbles the next scene over the
+  // last one in back-and-forth strokes. Scroll position drives the pencil, so
+  // reversing direction rubs the drawing back out instead of restarting it.
   const outgoing=document.createElement("canvas");
   const incoming=document.createElement("canvas");
-  function tiles(progress:number) {
-    const cols=w<=h?5:9;
-    const rows=max(3,Math.round(cols*h/w));
+  const mask=document.createElement("canvas");
+  function sketch(progress:number,ratio:number) {
+    const m=mask.getContext("2d")!;
+    m.setTransform(1,0,0,1,0,0);
+    m.globalCompositeOperation="source-over";
+    m.clearRect(0,0,mask.width,mask.height);
+    m.setTransform(ratio,0,0,ratio,0,0);
+    m.lineCap=m.lineJoin="round";
+    const rows=w<=h?8:6, band=h/rows, segments=rows+2;
+    const corner=(k:number):[number,number]=>[k%2?w+band:-band,(k-1)*band+(noise(k+40)-.5)*band*.4];
+    const reach=progress*segments, whole=Math.floor(reach);
+    const points:[number,number][]=[];
+    for(let k=0;k<=whole;k++) points.push(corner(k));
+    if(whole<segments) {
+      const [a,b]=corner(whole), [c,d]=corner(whole+1), f=reach-whole;
+      points.push([a+(c-a)*f,b+(d-b)*f]);
+    }
+    m.strokeStyle="#000";
+    for(const [offset,width] of [[0,2.1],[.6,1.25],[-.6,1.2]]) {
+      m.lineWidth=band*width;
+      m.beginPath();
+      points.forEach(([a,b],i)=>{
+        const lift=offset*band+(noise(i*3+offset*7)-.5)*band*.3;
+        if(i) m.lineTo(a,b+lift); else m.moveTo(a,b+lift);
+      });
+      m.stroke();
+    }
+    m.globalCompositeOperation="source-in";
+    m.setTransform(1,0,0,1,0,0);
+    m.drawImage(incoming,0,0);
     ctx.save();
     ctx.resetTransform();
-    ctx.fillStyle=ink;
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
-      const left=Math.round(canvas.width*col/cols);
-      const top=Math.round(canvas.height*row/rows);
-      const width=Math.round(canvas.width*(col+1)/cols)-left;
-      const height=Math.round(canvas.height*(row+1)/rows)-top;
-      const delay=.56*(col+row)/(cols+rows-2);
-      const phase=min(1,max(0,(progress-delay)/.44));
-      const flip=cos(PI*phase);
-      const face=flip>0?outgoing:incoming;
-      const size=width*Math.abs(flip);
-      const a=left+(width-size)/2;
-      if(size<.5) continue;
-      ctx.drawImage(face,left,top,width,height,a,top,size,height);
-      if(phase>0 && phase<1) {
-        ctx.fillStyle=ink;
-        ctx.globalAlpha=.52*sin(PI*phase);
-        ctx.fillRect(a,top,size,height);
-        ctx.globalAlpha=1;
-      }
+    ctx.drawImage(outgoing,0,0);
+    ctx.drawImage(mask,0,0);
+    ctx.restore();
+    // Graphite strokes trail the tip of the moving pencil.
+    const [c,d]=points[points.length-1], [a,b]=points[points.length-2];
+    ctx.save();
+    ctx.strokeStyle=ink;
+    for(let i=0;i<9;i++) {
+      const lift=(i/8-.5)*band*2.1, from=.55+.4*noise(i+boil);
+      ctx.globalAlpha=.16+.3*noise(i*2+boil);
+      ctx.lineWidth=.7+noise(i+3)*1.8;
+      ctx.beginPath();
+      ctx.moveTo(a+(c-a)*from,b+(d-b)*from+lift);
+      ctx.lineTo(c,d+lift+(noise(i+boil*5)-.5)*6);
+      ctx.stroke();
     }
     ctx.restore();
+  }
+  function atmosphere() {
+    // Cinematic vignette with a soft key light from the upper right.
+    const key=ctx.createRadialGradient(w*.72,h*.18,0,w*.72,h*.18,max(w,h)*.6);
+    key.addColorStop(0,"#f3f1eb24"); key.addColorStop(1,"#f3f1eb00");
+    ctx.fillStyle=key; ctx.fillRect(0,0,w,h);
+    const edge=ctx.createRadialGradient(w*.5,h*.48,min(w,h)*.32,w*.5,h*.5,max(w,h)*.78);
+    edge.addColorStop(0,ink+"00"); edge.addColorStop(1,ink+"99");
+    ctx.fillStyle=edge; ctx.fillRect(0,0,w,h);
   }
   function draw(position:number,time:number) {
     const ratio=min(window.devicePixelRatio,1.75);
@@ -759,8 +838,10 @@ export function createCoast(canvas: HTMLCanvasElement) {
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.lineJoin=ctx.lineCap="round";
+    boil=Math.floor(time*8);
     const portrait=w<=h;
     const render=(i:number)=>{
+      marks=0;
       t=time+position*1.6;
       const depth=position-i;
       scale=min(w/(portrait?685:1120),h/(portrait?1090:665))*(1+.05*depth);
@@ -769,28 +850,24 @@ export function createCoast(canvas: HTMLCanvasElement) {
       scenes[i]();
     };
     const i=Math.floor(position);
-    const progress=min(1,max(0,(position-i-.34)/.32));
+    const progress=min(1,max(0,(position-i-.3)/.4));
     if(progress===0 || progress===1) {
       render(i+progress);
     } else {
-      for(const face of [outgoing,incoming]) {
+      for(const face of [outgoing,incoming,mask]) {
         if(face.width!==canvas.width || face.height!==canvas.height) {
           face.width=canvas.width;
           face.height=canvas.height;
         }
+      }
+      for(const face of [outgoing,incoming]) {
         render(face===outgoing?i:i+1);
         face.getContext("2d")!.drawImage(canvas,0,0);
       }
-      tiles(progress);
+      sketch(progress,ratio);
     }
+    atmosphere();
     ctx.fillStyle=fiber; ctx.fillRect(0,0,w,h);
   }
-  return {draw,dispose(){paths.clear(); outgoing.width=incoming.width=canvas.width=0;}};
+  return {draw,dispose(){paths.clear(); outgoing.width=incoming.width=mask.width=canvas.width=0;}};
 }
-
-
-
-
-
-
-
