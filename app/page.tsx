@@ -1,17 +1,17 @@
-import Preloader from "@/components/Preloader";
-import SmoothScroll from "@/components/SmoothScroll";
+import ExplorePondy from "@/components/ExplorePondy";
 import Header from "@/components/Header";
-import Intro from "@/components/Intro";
-import Sections from "@/components/Sections";
+import Preloader from "@/components/Preloader";
+import Footer from "@/components/Footer";
+import Opening from "./about/Opening";
 
 export default function Home() {
   return (
     <>
       <Preloader />
-      <SmoothScroll />
       <Header />
-      <Intro />
-      <Sections />
+      <Opening withPreloader />
+      <ExplorePondy />
+      <Footer />
     </>
   );
 }

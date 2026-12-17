@@ -23,7 +23,9 @@ export default function Preloader() {
         setTimeout(() => {
           setDone(true);
           document.documentElement.classList.remove("is-loading");
-          window.scrollTo(0, 0);
+          const target = document.getElementById(window.location.hash.slice(1));
+          if (target) target.scrollIntoView();
+          else window.scrollTo(0, 0);
           window.dispatchEvent(new Event("vascco:loaded"));
           setTimeout(() => setGone(true), reduced ? 200 : 1000);
         }, 250);

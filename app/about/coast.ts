@@ -179,26 +179,38 @@ export function createCoast(canvas: HTMLCanvasElement) {
   function dancer(id:number) {
     const phase=t*3.45+id*1.73;
     const sway=sin(phase), step=cos(phase);
+    const groove=sin(phase*.5+id);
+    // Draw tapered limbs along the joint axis without caching moving paths.
+    function limb(x:number,y:number,u:number,v:number,r:number,end:number,color:string) {
+      const len=Math.hypot(u-x,v-y);
+      at(x,y,1,Math.atan2(v-y,u-x),()=>{
+        const p=new Path2D();
+        p.moveTo(0,-r);
+        p.quadraticCurveTo(len*.42,-r-1,len,-end);
+        p.arc(len,0,end,-PI/2,PI/2);
+        p.bezierCurveTo(len*.65,end,len*.36,r+2,0,r);
+        p.arc(0,0,r,PI/2,PI*1.5);
+        pen(p,color,ink,1.3);
+      });
+    }
     const woman=id%2===0;
     const shirt=[paper,sea,mist,paper,deep][id%5];
     const skin=id%3===0?mist:paper;
-    const hipX=10*sway, hipY=-119+6*cos(phase*2);
+    const hipX=12*sway, hipY=-123+4*cos(phase*2);
     const dress=woman && id%3!==1;
     oval(0,1,47,5,ink+"90");
     for(const side of [-1,1]) {
       const lift=max(0,side*step)**3;
-      const foot=side*(26+12*lift)+hipX*.28;
-      const ankle=-8-14*lift;
-      const knee=foot*.53+hipX*.5+10*step;
+      const foot=side*(23+7*lift);
+      const ankle=-8-12*lift;
+      const knee=(foot+hipX)*.5+side*5+8*step;
       const bend=(hipY+ankle)*.5+4;
-      const legs=dress?mist:ink;
-      line(hipX+side*10,hipY,knee,bend,ink,21);
-      line(knee,bend,foot,ankle,ink,15);
-      line(hipX+side*10,hipY,knee,bend,legs,17);
-      line(knee,bend,foot,ankle,legs,11);
+      const legs=dress?skin:deep;
+      limb(knee,bend,foot,ankle,dress?6:10,dress?3.5:7,legs);
+      limb(hipX+side*10,hipY,knee,bend,12,dress?6:10,legs);
       if(!dress) {
-        line(hipX+side*14,hipY+5,knee+side*7,bend,sea,1.7);
-        line(knee+side*5,bend,foot+side*4,ankle,sea,1.4);
+        line(hipX+side*16,hipY+6,knee+side*6,bend-3,sea,1.5);
+        line(knee+side*6,bend,foot+side*4,ankle,sea,1.2);
       }
       at(foot,ankle,1,side*.16*lift,()=>{
         ctx.scale(side,1);
@@ -208,35 +220,42 @@ export function createCoast(canvas: HTMLCanvasElement) {
     }
     at(hipX,hipY,1,.13*sway,()=>{
       if(woman) {
-        at(-8,-108,1,.22*step,()=>{
-          if(id%3===0) path("M3 0 Q-28 -15 -27 12 Q-27 43 -44 45 Q-8 52 -9 15Z",ink);
+        at(-7,-102,.86,.24*step,()=>{
+          if(id%3===0) path("M3 0 C-36 -32 -17 40 -54 33 C-11 60 -9 8 3 0Z",ink);
           else if(id%3===2) path("M-8 3 Q-22 33 -29 47 Q3 57 29 38 L22 0Z",ink);
-          else oval(1,-13,11,10,ink);
+          else oval(1,-18,11,10,ink);
+          path("M-10 -4 Q-15 15 -24 27","",sea,1);
         });
       }
       for(const side of [-1,1]) {
         const raised=(id+side+2)%3!==0;
         const angle=phase+side*.75;
-        const elbow=side*(47+9*sin(angle));
-        const elbowY=-71+(raised?-14:29)+13*cos(angle);
-        const hand=elbow+side*(raised?9+12*cos(angle):-6+10*sin(angle));
-        const handY=elbowY+(raised?-39:31)+7*sin(angle);
-        line(side*18,-72,elbow,elbowY,ink,15);
-        line(elbow,elbowY,hand,handY,ink,12);
-        line(side*18,-72,elbow,elbowY,woman?skin:shirt,11);
-        line(elbow,elbowY,hand,handY,skin,8);
-        at(hand,handY,1,(raised?0:PI)+.3*cos(angle),()=>{
-          oval(0,-3,5,7,skin,ink,1);
-          for(let j=-1;j<=2;j++) line(j*2,-6,j*3,-11-(j===0?5:0),skin,1.8);
-          line(-5,3,5,3,deep,2);
+        const reach=raised ? .55+.37*sin(angle)+.2*groove:-.88+.22*cos(angle);
+        const elbow=side*(19+36*cos(reach));
+        const elbowY=-71-36*sin(reach);
+        const tilt=raised ? .48*cos(angle)+.28*groove:-2.45+.42*sin(angle);
+        const hand=elbow+side*33*sin(tilt);
+        const handY=elbowY-33*cos(tilt);
+        limb(side*19,-71,elbow,elbowY,woman?6:9,5,woman?skin:shirt);
+        limb(elbow,elbowY,hand,handY,5,3,skin);
+        at(hand,handY,1,side*tilt+.18*cos(angle),()=>{
+          ctx.scale(side,1);
+          path("M-3 1 L-7 -7 Q-7 -10 -4 -7 L-3 -6 L-4 -15 Q-3 -17 -2 -15 L0 -9 L1 -16 Q3 -18 3 -14 L5 -8 Q6 -4 3 1Z",skin,ink,1);
+          line(-3,2,3,2,deep,2);
         });
       }
       path("M-7 -99 L-8 -79 L-17 -75 L0 -61 L15 -76 L7 -81 L6 -97Z",skin);
       path(woman?"M-22 -77 L-10 -81 Q0 -62 11 -81 L21 -76 Q27 -55 15 -31 L22 0 H-22 L-15 -32Z":"M-28 -74 L-10 -81 L0 -71 L10 -81 L28 -74 L23 -35 L27 3 L-26 3Z",shirt);
-      if(dress) path("M-16 -25 Q-27 0 -42 36 Q0 51 42 35 L16 -25Z",shirt);
-      path("M-14 -54 L-10 -34 L9 -29 M-13 -17 L-24 28 M9 -16 L18 32","",deep+"85",1.4);
+      if(dress) {
+        at(0,-22,1,-.19*step,()=>{
+          path("M-15 -4 C-25 9 -21 31 -46 57 Q-28 51 -15 61 T14 62 Q28 54 43 57 Q23 31 15 -4Z",shirt);
+          path("M-8 2 Q-10 34 -26 55 Q-8 43 -8 2 M7 4 Q8 46 23 57Z",deep+"66","");
+        });
+      }
+      path("M-14 -54 L-10 -34 L9 -29 M-13 -17 L-16 -4","",deep+"85",1.4);
+      if(woman) line(-15,-24,15,-24,ink,3);
       if(!woman) path("M-11 -81 L-5 -65 L0 -72 L6 -65 L11 -81 M0 -71 V-23","",ink,1.4);
-      at(0,-101,1,.13*cos(phase),()=>{
+      at(0,-100,.84,-.12*sway+.17*groove,()=>{
         if(id%2) ctx.scale(-1,1);
         path("M-15 -9 Q-11 -24 8 -17 Q17 -13 15 -2 L17 4 L14 5 Q11 20 3 19 L-10 12 L-15 3Z",skin,ink,1.7);
         oval(-13,2,3,5,skin,ink,1);
@@ -497,37 +516,79 @@ export function createCoast(canvas: HTMLCanvasElement) {
     for(let i=0;i<34;i++) at(noise(i)*w,h,scale*(.31+.64*noise(i+24)),.24*sin(i+t*.6),()=>{
       path("M0 0 Q-51 -90 -24 -177 Q-26 -116 3 -95 Q0 -185 42 -225 Q17 -156 23 -119 Q38 -152 62 -150 Q13 -103 20 0Z",i%3?ink:deep);
     });
-    const drift=27*sin(t*.62), bob=16*sin(t*1.05);
-    at(x+drift*scale,y+bob*scale,scale,.11+.056*cos(t),()=>{
-      path("M194 43 L680 -55 L680 259Z",paper+"27","");
-      for(const side of [-1,1]) {
-        at(-45,side*10,1,side*.22*sin(3*t),()=>{
-          path("M3 -23 Q-40 -21 -91 -9 L-91 9 Q-20 27 9 19Z",side<0?deep:ink);
-          at(-86,0,1,-.29+.32*side*cos(3*t),()=>{
-            path("M1 -10 Q-25 -17 -73 -4 L-86 -11 L-96 2 Q-84 14 -57 9 L0 10Z",ink);
-            path("M-73 -5 Q-110 -2 -174 -28 L-180 11 Q-131 2 -73 8Z",mist);
-            path("M-172 -20 L-96 -1 M-174 5 L-107 1","",deep,1.7);
+    // A smaller photographer follows above the torch diver.
+    at(x+(-83+18*sin(t*.51))*scale,y+(-169+9*cos(t))*scale,scale*.66,.25,()=>diver(true));
+    at(x+27*sin(t*.62)*scale,y+16*sin(t*1.05)*scale,scale,.08+.045*cos(t),()=>diver(false));
+    at(x+(239+29*cos(t*.42))*scale,y+(-87+14*sin(t*.84))*scale,scale*.94,.12,()=>turtle(t));
+    at(x+(210+38*cos(t*.39))*scale,y+(100+12*cos(t*.78))*scale,scale*.67,-.13,()=>turtle(t+2));
+  }
+
+  function turtle(time:number) {
+    const stroke=sin(time*1.65);
+    at(-24,-9,1,.42*stroke,()=>{
+      path("M-4 2 Q-17 -36 24 -47 Q9 -23 12 4Z",deep,ink,2);
+    });
+    path("M31 1 Q58 -16 63 -1 Q51 11 35 10Z",deep,ink,2);
+    path("M-29 -3 Q-60 -16 -62 -1 Q-61 12 -32 10Z",mist,ink,2);
+    oval(-53,-3,3,3,ink);
+    path("M-61 3 L-52 5","",deep,1.5);
+    path("M-42 1 Q-14 -47 47 2 Q12 25 -42 8Z",deep,ink,2.5);
+    path("M-41 2 Q-7 12 46 2 Q15 24 -41 8Z",mist,ink,1.7);
+    path("M-32 -7 L-16 -4 L-7 -15 L11 -12 L20 -3 L31 -6 M-16 -4 L-12 5 M20 -3 L17 5","",mist,1.6);
+    at(-25,5,1,.54*stroke,()=>{
+      path("M-7 -2 C-13 17 4 38 39 43 Q16 24 12 5 Q7 -6 -7 -2Z",sea,ink,2);
+      path("M-2 5 Q2 24 25 36 M4 8 L11 14","",mist,1.8);
+    });
+  }
+
+  function diver(camera:boolean) {
+    if(!camera) path("M194 43 L680 -55 L680 259Z",paper+"27","");
+    // Alternate hip strokes, with knee flexion and a trailing fin blade.
+    for(const side of [-1,1]) {
+      const phase=t*(camera?2.2:2.65)+(side<0?PI:0)+(camera?1:0);
+      const suit=side<0?deep:ink;
+      at(-51,side*9,1,.09*side+.21*sin(phase),()=>{
+        path("M8 -17 Q-30 -24 -86 -11 A12 12 0 0 0 -86 12 Q-27 22 8 14Z",suit,ink,2);
+        at(-85,0,1,.26+.23*sin(phase-1.2),()=>{
+          path("M5 -10 Q-23 -17 -47 -10 L-75 -6 L-76 7 Q-38 8 -10 12 Q8 13 5 -10Z",suit,ink,2);
+          path("M-8 -7 Q-23 -11 -48 -6","",sea,2);
+          at(-72,0,1,-.28+.17*sin(phase-2),()=>{
+            path("M6 -7 Q-7 -10 -27 -5 L-30 7 Q-9 12 6 7Z",ink);
+            path("M-17 -6 Q-53 -5 -99 -17 L-104 13 Q-60 4 -17 7Z",mist,ink,2);
+            path("M-96 -11 Q-61 -3 -27 -2 M-97 7 L-29 3","",deep,2);
           });
         });
-      }
-      path("M-68 -25 Q14 -63 82 -39 Q119 -20 99 17 Q46 43 -67 22Z",ink);
-      path("M-41 -33 L-47 -60 Q-40 -83 44 -78 Q68 -77 70 -56 L66 -42Z",mist,ink,3);
-      hatch(-33,-70,23,24);
-      path("M-14 -77 L-17 -39 M44 -78 L43 -40 M-54 -19 L-47 24","",deep,8);
-      path("M-39 -66 L36 -71 M-34 13 Q-6 23 36 16","",paper,2);
-      path("M88 -27 Q88 -69 128 -63 Q154 -62 155 -23 L138 -1 L107 -1Z",ink);
-      path("M119 -46 L153 -50 L157 -31 L138 -28 L123 -33Z",mist,ink,3);
-      path("M126 -42 L147 -46 M103 -51 Q112 -61 129 -57","",paper,2.6);
-      oval(149,-12,10,9,deep,ink);
-      path("M55 -65 C104 -103 54 61 149 -12","",ink,5);
+      });
+    }
+    path("M-68 -25 Q14 -63 82 -39 Q119 -20 99 17 Q46 43 -67 22Z",ink);
+    path("M-41 -33 L-47 -60 Q-40 -83 44 -78 Q68 -77 70 -56 L66 -42Z",mist,ink,3);
+    hatch(-33,-70,23,24);
+    path("M-14 -77 L-17 -39 M44 -78 L43 -40 M-54 -19 L-47 24","",deep,8);
+    path("M-39 -66 L36 -71 M-34 13 Q-6 23 36 16","",paper,2);
+    path("M88 -27 Q88 -69 128 -63 Q154 -62 155 -23 L138 -1 L107 -1Z",ink);
+    path("M119 -46 L153 -50 L157 -31 L138 -28 L123 -33Z",mist,ink,3);
+    path("M126 -42 L147 -46 M103 -51 Q112 -61 129 -57","",paper,2.6);
+    oval(149,-12,10,9,deep,ink);
+    path("M55 -65 C104 -103 54 61 149 -12","",ink,5);
+    if(camera) {
+      path("M56 -13 Q78 -16 108 24 L168 -4 L176 12 Q119 53 99 46 L52 10Z",deep,ink,3);
+      path("M66 -6 L106 34 L157 9","",mist,3);
+      // Underwater housing, viewfinder, lens port and grip.
+      path("M164 -35 H179 L184 -43 H204 L210 -35 H220 V11 H164Z",ink,mist,2);
+      path("M219 -30 H234 Q254 -12 234 6 H219Z",sea,ink,3);
+      path("M225 -30 V6 M239 -21 Q245 -12 239 -5","",paper,3);
+      path("M173 -26 H200 V-9 H173Z",sea,mist,2);
+      oval(210,-24,3,3,paper);
+      oval(171,4,12,10,deep,ink,3);
+    } else {
       path("M61 -15 Q86 -17 110 29 L161 27 L162 42 Q112 57 98 49 L52 10",deep,ink,3);
       path("M65 -9 L106 38 L135 34","",mist,2);
       path("M154 24 H181 V47 H154Z M180 28 L198 22 V47 H180Z",ink);
-      for(let i=0;i<19;i++) {
-        const age=(t*.32+i*.173)%1;
-        oval(152-100*age+sin(22*age+i)*13,-15-age*379,3+noise(i)*7,3+noise(i)*8,"",paper+"bf",1.6);
-      }
-    });
+    }
+    for(let i=0;i<19;i++) {
+      const age=(t*.32+i*.173)%1;
+      oval(152-100*age+sin(22*age+i)*13,-15-age*379,3+noise(i)*7,3+noise(i)*8,"",paper+"bf",1.6);
+    }
   }
   function beach() {
     coast();
@@ -591,17 +652,35 @@ export function createCoast(canvas: HTMLCanvasElement) {
     });
     glow(0,-165,32+61*max(0,sin(angle))**6);
     oval(0,-165,8,8,paper);
-    for(let i=0;i<22;i++) {
-      const a=sin(i*23+t)*i;
-      line(a-10,12+i*3,a+12,12+i*3,paper+"93",1.5);
+  }
+  function lighthouseBeach() {
+    beach();
+    at(x,y+149*scale,scale*1.63,0,()=>{
+      path("M-78 3 L-195 40 L-139 38 L59 4Z",deep+"55","");
+      lighthouse();
+      path("M-109 8 Q-75 2 -37 7 T106 6 L88 12 H-100Z",paper,"");
+      for(let i=0;i<55;i++) {
+        const a=210*noise(i)-105,b=7+noise(i+18)*10;
+        line(a,b,a+noise(i+5)*9,b-1,deep+"73",.8);
+      }
+    });
+    for(const side of [-1,1]) {
+      at(x+side*182*scale,y+186*scale,scale,0,()=>{
+        for(let i=0;i<24;i++) {
+          const a=noise(i)*58,b=noise(i+8)*14;
+          line(a,b,a+7*sin(t+i)+14,b-12-noise(i+21)*46,deep,1.8);
+        }
+      });
     }
   }
   function stay() {
     coast(true);
-    at(x-213*scale,y+39*scale,scale,0,lighthouse);
-    // Recessed glazing behind cantilevered balcony slabs.
-    at(x+89*scale,y+11*scale,scale,0,()=>{
-      path("M-440 183 L-161 137 L229 126 L1100 228 V1000 H-1200Z",deep);
+    // Look inland from just above the swell.
+    const shore=y+(92+3*sin(t*.85))*scale;
+    wash(shore-66*scale,shore,paper,mist);
+    palm(x-208*scale,shore-39*scale,scale*.54);
+    palm(x+144*scale,shore-46*scale,scale*.43);
+    at(x,shore-167*scale,scale*.77,0,()=>{
       path("M-157 145 V-192 L71 -231 L164 -196 V142 L74 173Z",mist);
       path("M71 -231 L164 -196 V142 L71 173Z",sea);
       for(let floor=0;floor<5;floor++) {
@@ -635,9 +714,24 @@ export function createCoast(canvas: HTMLCanvasElement) {
       path("M48 -218 L73 -224 V176 L48 174Z",paper);
       path("M-148 151 L72 176 L178 146 V157 L73 193 L-148 162Z",mist);
       hatch(-114,171,52,18);
-      for(let i=0;i<6;i++) line(-170-i*35,166+i*15,81,200+i*18,ink,1.5);
     });
-    palm(x+248*scale,y+221*scale,scale*.86);
+    palm(x+192*scale,shore-24*scale,scale*.64);
+    water(shore,h);
+    for(let i=0;i<125;i++) {
+      const k=noise(i),a=x+(noise(i+81)*270-135+9*sin(t+i))*scale;
+      const b=shore+k*k*167*scale;
+      line(a,b,a+(8+noise(i+2)*32)*scale,b,i%4?ink+"55":paper+"99",2*scale);
+    }
+    for(let j=0;j<4;j++) {
+      ctx.beginPath();
+      for(let a=0;a<=w+5;a+=5) {
+        const wave=sin(a*.017+t+j)+.42*cos(a*.04-t+j);
+        ctx.lineTo(a,shore+(j*j*18+wave*(2+j*2))*scale);
+      }
+      ctx.strokeStyle=j?paper+"85":paper;
+      ctx.lineWidth=(j+2)*scale;
+      ctx.stroke();
+    }
   }
   function riding() {
     beach();
@@ -765,7 +859,7 @@ export function createCoast(canvas: HTMLCanvasElement) {
     });
   }
 
-  const scenes=[party,dine,underwater,walk,stay,riding,pool];
+  const scenes=[stay,dine,underwater,walk,party,riding,pool,lighthouseBeach];
   // Scene changes are drawn in: a pencil scribbles the next scene over the
   // last one in back-and-forth strokes. Scroll position drives the pencil, so
   // reversing direction rubs the drawing back out instead of restarting it.

@@ -5,17 +5,20 @@ import { gsap } from "gsap";
 import { site } from "@/content/site";
 import styles from "./opening.module.css";
 
-const chapters = site.intro.scenes;
+const chapters = [
+  ...site.intro.scenes,
+  { nav: "Lighthouse", text: "Stand on the sand beneath the lighthouse as its beam sweeps across the waves." },
+];
 const last = chapters.length - 1;
 const captions = chapters.map(chapter => chapter.text as string);
-captions[0] = "Join the crowd on the club dance floor as the DJ takes over for the night.";
+captions[0] = "Look back from the water at the balconies facing the beach.";
 captions[1] = "Raise a glass over a candlelit dinner in the hotel restaurant.";
 captions[2] = "Scuba dive through shafts of light and follow the fish beneath the waves.";
-captions[4] = "Watch the lighthouse sweep across the bay from your apartment balcony.";
+captions[4] = "Join the crowd on the club dance floor as the DJ takes over for the night.";
 captions[6] = "Watch the floats drift across the pool as ripples catch the afternoon light.";
 
 
-export default function Opening() {
+export default function Opening({ withPreloader = false }: { withPreloader?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -23,7 +26,7 @@ export default function Opening() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    document.documentElement.classList.remove("is-loading");
+    if (!withPreloader) document.documentElement.classList.remove("is-loading");
     const surface = canvas.current!;
     const section = track.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -86,7 +89,7 @@ export default function Opening() {
       window.removeEventListener("scroll", update);
       coast?.dispose();
     };
-  }, []);
+  }, [withPreloader]);
 
   function goTo(i: number) {
     const section = track.current!;
@@ -97,11 +100,11 @@ export default function Opening() {
   }
 
   return (
-    <main ref={track} className={styles.track} aria-label={site.about.label}>
+    <main id="top" ref={track} className={styles.track} aria-label={site.about.label}>
       <div className={styles.stage} data-side={index % 2 ? "right" : "left"}>
         <canvas ref={canvas} aria-hidden="true" />
         <div className={styles.copy} data-failed={failed}>
-          <div className={styles.eyebrow}>About Vascco &nbsp; / &nbsp; 0{index+1} of 07</div>
+          <div className={styles.eyebrow}>About Vascco &nbsp; / &nbsp; 0{index+1} of 0{chapters.length}</div>
           <div key={index} className={styles.caption}>
             <h1>{chapters[index].nav}</h1>
             <p>{captions[index]}</p>

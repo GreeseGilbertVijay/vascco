@@ -1,4 +1,4 @@
-﻿.track { height: 1500svh; }
+﻿.track { height: 1700svh; }
 .stage {
   position: sticky; top: 0; height: 100dvh; overflow: hidden; color: white;
   background-image: radial-gradient(ellipse at 68% 36%, #ffffff47, transparent 60%), linear-gradient(0deg,#17222e88,transparent 74%);
@@ -34,6 +34,7 @@
   .copy p { font-size:14px; max-width:45ch; }
   .controls { bottom:1.5%; justify-content:center; }
   .controls span { display:none; }
+  .controls button { width:min(40px,10vw); }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .copy h1 { font-size:34px; margin:8px 0; }

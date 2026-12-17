@@ -14,11 +14,11 @@ export const site = {
   intro: {
     kicker: "Scroll to explore",
     scenes: [
-      { nav: "Party & Events", title: ["Party &", "Events"], text: "Sunset celebrations, live DJs and beachside events — nights made to be remembered." },
+      { nav: "Beach View Stay", title: ["Beach View", "Accommodation"], text: "Wake up to the ocean in rooms facing the shore, with the lighthouse keeping watch nearby." },
       { nav: "Wine & Dine", title: ["Wine &", "Dine"], text: "Candlelit tables, fine wines and coastal flavours served by the sea." },
       { nav: "Under Water", title: ["Under", "the Water"], text: "Dive into clear blue water and discover the life beneath the waves." },
       { nav: "Beach Walk", title: ["Beach", "Walks"], text: "Barefoot strolls along the shoreline, with nothing but the sound of the sea." },
-      { nav: "Beach View Stay", title: ["Beach View", "Accommodation"], text: "Wake up to the ocean in rooms facing the shore, with the lighthouse keeping watch nearby." },
+      { nav: "Party & Events", title: ["Party &", "Events"], text: "Sunset celebrations, live DJs and beachside events — nights made to be remembered." },
       { nav: "Horse Riding", title: ["Horse", "Riding"], text: "Ride along the coast at golden hour, with the surf at your side." },
       { nav: "Swimming Pool", title: ["Swimming", "Pool"], text: "Unwind by the pool — sun loungers, cool water and slow afternoons." },
     ],

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 
 /** Fixed header: hides on scroll down, returns on scroll up; circular clip-path mobile menu. */
-export default function Header({ home = true }: { home?: boolean }) {
-  const link = (href: string) => !home && href.startsWith("#") ? "/" + href : href;
+export default function Header({ home = true, sample = false }: { home?: boolean; sample?: boolean }) {
+  const link = (href: string) => !sample && href.startsWith("#") ? "/sample" + href : href;
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
