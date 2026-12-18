@@ -2,17 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import PortalForm from "@/components/PortalForm";
-import issues from "./issues.json";
+import type { Magazine as Issue } from "@/lib/publications";
 import styles from "./library.module.css";
 
-const [latest, ...archive] = issues;
-type Issue = typeof latest;
-const image = (issue: Issue, page = 1) => "/issues/" + issue.id + "-" + page + ".webp";
+const image = (issue: Issue, page = 1) => page === 1 ? issue.cover : "/issues/" + issue.id + "-" + page + ".webp";
 
-
-export default function Library() {
+export default function Library({issues}: {issues: Issue[]}) {
+  const [latest, ...archive] = issues;
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState(latest);
+  const previewPages = selected.pages ? 4 : 1;
   const gate = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState(false);
   function request(issue: Issue, open = false) {
@@ -67,7 +66,7 @@ export default function Library() {
       <dialog ref={dialog} className={styles.reader} aria-label={selected.date + " preview"}
         onKeyDown={event => {
           if (event.key === "ArrowLeft") setPage(Math.max(1, page - 1));
-          if (event.key === "ArrowRight") setPage(Math.min(4, page + 1));
+          if (event.key === "ArrowRight") setPage(Math.min(previewPages, page + 1));
         }}>
         <div>
           <strong>{selected.date}</strong>
@@ -76,11 +75,11 @@ export default function Library() {
         <img key={image(selected, page)} src={image(selected, page)} alt={selected.date + " magazine page " + page} />
         <div>
           <button disabled={page === 1} aria-label="Previous page" onClick={() => setPage(page - 1)}>&larr;</button>
-          <span aria-live="polite">Preview {page} / 4</span>
-          <button disabled={page === 4} aria-label="Next page" onClick={() => setPage(page + 1)}>&rarr;</button>
+          <span aria-live="polite">Preview {page} / {previewPages}</span>
+          <button disabled={page === previewPages} aria-label="Next page" onClick={() => setPage(page + 1)}>&rarr;</button>
         </div>
         <div>
-          <button className={styles.link} onClick={() => request(selected,true)}>Full PDF ({selected.pages} pages) &nearr;</button>
+          <button className={styles.link} onClick={() => request(selected,true)}>Full PDF {selected.pages && "(" + selected.pages + " pages)"} &nearr;</button>
           <button className={styles.link} onClick={() => request(selected)}>Download &darr;</button>
         </div>
       </dialog>

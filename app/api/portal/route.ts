@@ -1,6 +1,6 @@
 ﻿import { after, NextRequest, NextResponse } from "next/server";
 import { current, database, digest, hashPassword, mail, matches, rootEmail, support, token } from "@/lib/portal";
-import issues from "@/app/vascco-magazines/issues.json";
+import { getMagazines } from "@/lib/publications";
 import { verifyCaptcha } from "@/lib/recaptcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
@@ -51,7 +51,7 @@ export async function POST(req:NextRequest) {
     if (["signup","contact","download"].includes(action) && (!name || name.length>100 || /[\r\n]/.test(name))) return error("Enter your name.");
     if (action==="download" || action==="contact") {
       if (!/^[+()0-9 .-]{7,24}$/.test(phone) || phone.replace(/\D/g,"").length<7) return error("Enter a valid phone number.");
-      const issue = issues.find(item=>item.id===data.issue);
+      const issue = action==="download" ? (await getMagazines()).find(item=>item.id===data.issue) : undefined;
       if (action==="download" && !issue) return error("Unknown magazine.");
       if (action==="contact" && (!message || message.length>3000)) return error("Enter a message up to 3000 characters.");
       const details = action==="download" ? issue!.date : message;
@@ -63,7 +63,7 @@ export async function POST(req:NextRequest) {
         const status = await mail(support,subject,text,email).then(()=>"sent",()=>"failed");
         await records.updateOne({_id:insertedId},{$set:{status}});
       });
-      return ok("Thank you. Your enquiry has been received.", action==="download" ? "/Magazines/"+encodeURIComponent(issue!.file) : "");
+      return ok("Thank you. Your enquiry has been received.", action==="download" ? issue!.file : "");
     }
     if (action==="forgot") {
       after(async()=>{

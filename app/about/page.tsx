@@ -1,6 +1,6 @@
 ﻿import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import issues from "../vascco-magazines/issues.json";
+import { getMagazines } from "@/lib/publications";
 import styles from "./about.module.css";
 
 export const metadata = {
@@ -39,7 +39,10 @@ const offerings = [
   },
 ];
 
-export default function About() {
+export const dynamic = "force-dynamic";
+
+export default async function About() {
+  const issues = await getMagazines();
   return (
     <>
       <Header home={false} />
@@ -76,7 +79,7 @@ export default function About() {
                 ) : (
                   <a className={styles.covers} href="/vascco-magazines/" aria-label="Browse Vascco magazines">
                     {issues.slice(0,3).reverse().map(issue => (
-                      <img key={issue.id} src={`/issues/${issue.id}-1.webp`} loading="lazy" alt={issue.date + " cover"} />
+                      <img key={issue.id} src={issue.cover} loading="lazy" alt={issue.date + " cover"} />
                     ))}
                   </a>
                 )}

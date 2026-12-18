@@ -11,9 +11,8 @@ type Edition = {
   pages?: string[];
 };
 
-export default function PublicationGallery({ editions, path, publication }: {
+export default function PublicationGallery({ editions, publication }: {
   editions: Edition[];
-  path: string;
   publication: "Maps" | "Express";
 }) {
   const isMap = publication === "Maps";
@@ -50,13 +49,13 @@ export default function PublicationGallery({ editions, path, publication }: {
             dialog.current?.showModal();
           }}>
             <span className={s.art}>
-              <img loading="lazy" src={path+(item.thumbnail ?? item.file)} alt="" />
+              <img loading="lazy" src={(item.thumbnail ?? item.file)} alt="" />
               <small>{item.type} · {item.pages ? item.pages.length + " pages" : "Cover"}</small>
             </span>
             <strong>{item.date}</strong>
             <span className={s.preview}>Preview {item.pages?(isMap?"map":"issue"):"cover"} ↗</span>
           </button>
-          <a href={path+item.file} download aria-label={"Download "+item.date+" "+item.type}>Download {item.type} ↓</a>
+          <a href={item.file} download aria-label={"Download "+item.date+" "+item.type}>Download {item.type} ↓</a>
         </article>
       ))}
     </div>
@@ -70,8 +69,8 @@ export default function PublicationGallery({ editions, path, publication }: {
         <button aria-label="Close preview" onClick={()=>dialog.current?.close()}>×</button>
       </div>
       <div className={s.viewer} ref={viewer} tabIndex={0} aria-label="Scrollable preview">
-        {error ? <p>Preview unavailable. <a href={path+edition.file}>Open original</a></p> :
-          <img key={edition.file+page} src={path+(edition.pages?.[page] || edition.file)}
+        {error ? <p>Preview unavailable. <a href={edition.file}>Open original</a></p> :
+          <img key={edition.file+page} src={(edition.pages?.[page] || edition.thumbnail || edition.file)}
             alt={edition.date+" iPondy "+(isMap ? (edition.pages ? (page===0?"city map":"visitor guide") : "cover") : "Express page "+(page+1))}
             style={{width:zoom*100+"%",height:zoom*100+"%"}} onError={()=>setError(true)} />}
       </div>
@@ -86,7 +85,7 @@ export default function PublicationGallery({ editions, path, publication }: {
           <button aria-label="Reset zoom" onClick={()=>scale(1)}>{zoom*100}%</button>
           <button aria-label="Zoom in" disabled={zoom===(edition.pages?16:2)} onClick={()=>scale(zoom*2)}>+</button>
         </div>
-        <a href={path+edition.file} target="_blank" rel="noopener">Open {edition.type} ↗</a>
+        <a href={edition.file} target="_blank" rel="noopener">Open {edition.type} ↗</a>
       </div>
     </dialog>
   </>;

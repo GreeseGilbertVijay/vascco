@@ -1,35 +1,38 @@
-import magazines from "./vascco-magazines/issues.json";
-import express from "./ipondy-express/issues.json";
-import { editions, path as mapPath } from "./ipondy-maps/MapGallery";
 import styles from "./publications.module.css";
 
-const latest = [
-  {
-    title: "Vascco Lifestyle Magazine",
-    date: magazines[0].date,
-    image: `/issues/${magazines[0].id}-1.webp`,
-    href: "/vascco-magazines/",
-  },
-  {
-    title: "iPondy Traveler Map",
-    date: editions[0].date,
-    image: mapPath + (editions[0].thumbnail ?? editions[0].file),
-    href: "/ipondy-maps/",
-  },
-  {
-    title: "iPondy Express",
-    date: express[0].date,
-    image: "/iPondy%20Express/" + express[0].thumbnail,
-    href: "/ipondy-express/",
-  },
-];
+import { getEditions, getMagazines } from "@/lib/publications";
 
-export default function Publications() {
+export default async function Publications() {
+  const [magazines, editions, express] = await Promise.all([
+    getMagazines(), getEditions("maps"), getEditions("express"),
+  ]);
+  const latest = [
+    {
+      title: "Vascco Lifestyle Magazine",
+      date: magazines[0].date,
+      image: magazines[0].cover,
+      href: "/vascco-magazines/",
+    },
+    {
+      title: "iPondy Traveler Map",
+      date: editions[0].date,
+      image: editions[0].thumbnail,
+      href: "/ipondy-maps/",
+    },
+    {
+      title: "iPondy Express",
+      date: express[0].date,
+      image: express[0].thumbnail,
+      href: "/ipondy-express/",
+    },
+  ];
+
+
   return (
     <section id="publications" className={styles.section} aria-labelledby="publications-title">
       <header>
-        <span>VASCCO</span>
-        <h2 className="display" id="publications-title">PUBLICATIONS <em>&amp; MEDIA</em></h2>
+        <span>Vascco</span>
+        <h2 className="display" id="publications-title">Publications <em>&amp; Media</em></h2>
         <p>Check out Vascco Publications such as Vascco Lifestyle Magazine, iPondy Traveler Map, and iPondy Express. Also, explore more on the Lifestyle Media TV Channel.</p>
       </header>
       <div className={styles.grid}>

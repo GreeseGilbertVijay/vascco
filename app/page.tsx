@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import Opening from "./about/Opening";
 import Publications from "./Publications";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <>
