@@ -21,8 +21,18 @@ export async function matches(password: string, hash: string) {
 }
 
 async function initialize() {
-  const devUri = process.env.NODE_ENV === "development" ? process.env.VASCCO_DEV_URI : undefined;
-  const client = new MongoClient(devUri || process.env.VASCCO_LOCAL_URI || process.env.MONGODB_URI!, {serverSelectionTimeoutMS: 8000});
+  // Local DNS workarounds must never override the Atlas cluster URI on Vercel.
+  const devUri = process.env.NODE_ENV === "development"
+    ? process.env.VASCCO_DEV_URI || process.env.VASCCO_LOCAL_URI
+    : undefined;
+  const uri = (devUri || process.env.MONGODB_URI)?.trim();
+  if (!uri) throw new Error("Missing MONGODB_URI");
+  const client = new MongoClient(uri, {
+    serverSelectionTimeoutMS: 8000,
+    family: 4,
+    maxPoolSize: 10,
+    maxIdleTimeMS: 60000,
+  });
   const db = client.db("vascco");
   const users = db.collection("vascco_users");
   const records = db.collection("vascco_records");
@@ -40,6 +50,9 @@ async function initialize() {
     }}, {upsert:true});
     return {users, records, limits, events};
   } catch (error) {
+    // Log only diagnostic codes. Driver messages can contain connection details.
+    const failure = error as {name?:string; code?:string|number; cause?:{code?:string}};
+    console.error("MongoDB initialization failed", failure.name, failure.code, failure.cause?.code);
     await client.close();
     throw error;
   }

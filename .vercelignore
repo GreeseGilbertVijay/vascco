@@ -1,0 +1,4 @@
+.env*
+.vascco-local/
+.next/
+tsconfig.tsbuildinfo

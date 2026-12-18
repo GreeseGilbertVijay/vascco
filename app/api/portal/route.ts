@@ -22,7 +22,9 @@ export async function POST(req:NextRequest) {
       return error("Invalid action");
     if (recaptchaEnabled && !await verifyCaptcha(field("captcha"), action))
       return error("reCAPTCHA verification failed. Please try again.",403);
-    const {users,records,limits} = await database();
+    const db = await database().catch(() => null);
+    if (!db) return error("Database connection unavailable. Please try again later.",503);
+    const {users,records,limits} = db;
     const session = req.cookies.get("vascco")?.value;
     if (action === "logout") {
       if (session) await users.updateOne({session:digest(session)},{$unset:{session:1,until:1}});
@@ -94,6 +96,7 @@ export async function POST(req:NextRequest) {
     return response;
   } catch (e) {
     if ((e as {code?:number})?.code===11000) return error("Email already registered.");
+    console.error("Portal request failed", e instanceof Error ? e.name : "Unknown error");
     return error("Service unavailable. Please try again.",503);
   }
 }
