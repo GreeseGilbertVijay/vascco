@@ -1,0 +1,70 @@
+.section {
+  background: #fffaf0;
+  color: #20245d;
+  padding: clamp(58px, 6vw, 106px) max(var(--pad), (100% - 1560px) / 2);
+  scroll-margin-top: 80px;
+}
+.section header { text-align: center; margin-bottom: clamp(32px, 4vw, 60px); }
+.section header span, .caption small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.section header span { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.section header span::before, .section header span::after {
+  content: "";
+  width: 42px;
+  height: 1px;
+  background: #20245d66;
+}
+.section h2 { font-size: clamp(32px, 5.6vw, 92px); margin: 16px 0; }
+.section em { font-family: Georgia, serif; color: #994526; white-space: nowrap; }
+.section p {
+  max-width: 760px;
+  margin: auto;
+  font: italic clamp(17px, 1.45vw, 22px)/1.55 Georgia, serif;
+  color: #494961;
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 36px); }
+.grid a { display: block; border-radius: 20px; outline-offset: 6px; }
+.art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1.12;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #ffe6aa, #efbd6a);
+}
+.grid a:nth-child(2) .art { background: linear-gradient(140deg, #d9f3f4, #93cbdc); }
+.grid a:nth-child(3) .art { background: linear-gradient(140deg, #ece6ff, #bdbce8); }
+.art img {
+  position: absolute;
+  max-width: 82%;
+  max-height: 80%;
+  transform: rotate(-5deg);
+  box-shadow: 0 16px 24px -8px #191a3959, 0 3px 4px #191a3926;
+  transition: transform .35s ease;
+}
+.grid a:nth-child(2) img { transform: rotate(4deg); }
+.caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 2px 0; }
+.caption small { color: #785039; }
+.caption h3 { font-size: clamp(23px, 2vw, 34px); margin-top: 7px; }
+.caption span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #20245d55;
+  font-size: 22px;
+}
+.grid a:is(:hover, :focus-visible) span { color: white; background: #20245d; }
+@media (prefers-reduced-motion: no-preference) {
+  .grid a:is(:hover, :focus-visible) img { transform: rotate(0deg) scale(1.06); }
+}
+@media (max-width: 800px) {
+  .grid { grid-template-columns: 1fr; max-width: 480px; margin: auto; gap: 36px; }
+  .section h2 em { display: block; }
+  .section h2 { font-size: clamp(30px, 9vw, 60px); }
+}

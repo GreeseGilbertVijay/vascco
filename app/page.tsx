@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
 import Footer from "@/components/Footer";
 import Opening from "./about/Opening";
+import Publications from "./Publications";
 
 export default function Home() {
   return (
@@ -15,6 +16,7 @@ export default function Home() {
       <Picks id="stays" />
       <Picks id="wine-and-dine" />
       <Picks id="activities" />
+      <Publications />
       <Footer />
     </>
   );
