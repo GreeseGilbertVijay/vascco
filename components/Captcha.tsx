@@ -1,9 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { recaptchaEnabled } from "@/lib/recaptcha-config";
-
-const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+import { recaptchaEnabled, siteKey } from "@/lib/recaptcha-config";
 
 declare global {
   interface Window {
@@ -14,18 +12,27 @@ declare global {
   }
 }
 
+let signalReady: () => void;
+const loaded = new Promise<void>(resolve => { signalReady = resolve; });
+
 export function getCaptcha(action: string) {
-  const api = window.grecaptcha;
-  if (!siteKey || !api) return Promise.resolve("");
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<string>((resolve) => {
     const timeout = setTimeout(() => resolve(""), 12000);
-    api.ready(() => {
-      Promise.resolve().then(() => api.execute(siteKey, {action}))
-        .then(resolve, reject).finally(() => clearTimeout(timeout));
+    loaded.then(async () => {
+      try {
+        resolve(await window.grecaptcha!.execute(siteKey, {action}));
+      } catch {
+        resolve("");
+      } finally {
+        clearTimeout(timeout);
+      }
     });
   });
 }
 
 export function Captcha() {
-  return recaptchaEnabled && siteKey ? <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} /> : null;
+  return recaptchaEnabled ? <Script
+    src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`}
+    onReady={() => window.grecaptcha?.ready(signalReady)}
+  /> : null;
 }
