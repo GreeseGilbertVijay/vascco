@@ -24,7 +24,7 @@ export default function Header({ home = true, sample = false }: { home?: boolean
 
   useEffect(() => {
     fetch("/api/portal").then(res => res.json()).then(({role}) => {
-      if (role === "user") setAccount({href:"/account",label:"My account"});
+      if (role === "customer" || role === "user") setAccount({href:"/account",label:"My account"});
       if (role === "admin" || role === "superadmin") setAccount({href:"/dashboard",label:"Dashboard"});
     }).catch(() => {});
   }, []);

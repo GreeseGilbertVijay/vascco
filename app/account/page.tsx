@@ -27,7 +27,7 @@ export default async function Account({searchParams}:{searchParams:Promise<{mode
           {mode==="forgot" && <p>Enter your account email to receive a reset code.</p>}
           {mode==="reset" && <p>If your email is registered, enter the code sent to you within 15 minutes.</p>}
           {profile && <p>{user.email}</p>}
-          {profile && user.role!=="user" && <a href="/dashboard">Open dashboard</a>}
+          {profile && ["admin","superadmin"].includes(user.role) && <a href="/dashboard">Open dashboard</a>}
           <PortalForm mode={profile?"logout":mode} />
           <div className={styles.links}>
             {mode==="signin" && <a href="/account?mode=forgot">{user?"Reset password":"Forgot password?"}</a>}

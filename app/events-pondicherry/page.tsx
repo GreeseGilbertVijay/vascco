@@ -1,5 +1,5 @@
 ﻿import { database } from "@/lib/portal";
-import { categories, today, eventDate, eventsPath, imagePath } from "@/lib/events";
+import { categories, eventWindow, eventDate, eventsPath, imagePath } from "@/lib/events";
 import type { EventInfo } from "@/lib/events";
 import type { Filter } from "mongodb";
 import s from "./events.module.css";
@@ -10,10 +10,12 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
   const params=await searchParams;
   const get=(key:string)=>typeof params[key]==="string"?params[key].trim().slice(0,140):"";
   const q=get("q"),location=get("location"),category=get("category"),date=get("date");
-  const past=get("period")==="past";
+  const {today,oldestPublic}=eventWindow();
+  const past=date ? date<today : get("period")==="past";
   const page=Math.min(10000,Math.max(1,parseInt(get("page"))||1));
   const {events}=await database();
-  const filter:Filter<EventInfo>={date:date || (past?{$lt:today()}:{$gte:today()})};
+  const filter:Filter<EventInfo>={date:date ? {$eq:date,$gte:oldestPublic} :
+    (past?{$lt:today,$gte:oldestPublic}:{$gte:today})};
   if (location) filter.location=location;
   if (category) filter.category=category;
   if (q) {
@@ -22,14 +24,14 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
   }
   const direction=past?-1:1;
   const [locations,rows]=await Promise.all([
-    events.distinct("location"),
+    events.distinct("location",{date:{$gte:oldestPublic}}),
     events.find(filter).sort({date:direction,time:direction,_id:1}).skip((page-1)*12).limit(13).toArray()
   ]);
   const url=(next:number)=>"?"+new URLSearchParams({q,location,category,date,period:past?"past":"upcoming",page:String(next)});
   return <>
     <div className={s.heading}>
-      <h1>{date?"":past?"Past ":"Upcoming "}<strong>Events in Pondicherry</strong></h1>
-      <p>Vascco’s event suggestions for your stay in Pondicherry. Check them out…</p>
+      <h1>{past?"Expired ":date?"":"Upcoming "}<strong>Events in Pondicherry</strong></h1>
+      <p>{past?"Events from the last seven days. Ticket sales have ended.":"Vascco’s event suggestions for your stay in Pondicherry. Check them out…"}</p>
     </div>
     <form action={eventsPath} className={s.filters}>
       <label>
@@ -50,17 +52,17 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
           {categories.map(item=><option key={item}>{item}</option>)}
         </select>
       </label>
-      <input type="date" name="date" aria-label="Event date" defaultValue={date}/>
+      <input type="date" name="date" aria-label="Event date" defaultValue={date} min={oldestPublic}/>
       {!date && past && <input type="hidden" name="period" value="past"/>}
       <button className={s.button}>Search now</button>
     </form>
     <nav className={s.nav}>
       <a href={eventsPath} aria-current={!date&&!past}>Upcoming</a>
-      <a href="?period=past" aria-current={!date&&past}>Past events</a>
+      <a href="?period=past" aria-current={past}>Expired · Last 7 days</a>
       {(q||category||date||location) && <a href={eventsPath}>Clear filters ×</a>}
     </nav>
     {!rows.length && <div className={s.empty}>
-      <h2>{q||category||date||location?"No matching events":past?"No past events":"No upcoming events yet"}</h2>
+      <h2>{q||category||date||location?"No matching events":past?"No recently expired events":"No upcoming events yet"}</h2>
       <p>{q||category||date||location?"Try another date or clear the filters.":"Check back for new events in Pondicherry."}</p>
     </div>}
     <div className={s.grid}>
@@ -68,10 +70,11 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
         <a href={eventsPath+"/"+item._id}>
           <img src={imagePath(item.images[0])} alt="" loading="lazy"/>
           <div>
+            {past && <strong className={s.expired}>Expired</strong>}
             <small>{item.category} · {item.location}</small>
             <h2>{item.title}</h2>
             <time>{eventDate(item.date,item.time)}</time>
-            <span className={s.button}>{item.date<today()?"View event":"Attend"} ↗</span>
+            <span className={s.button}>{past?"View event":"Attend"} ↗</span>
           </div>
         </a>
       </article>)}

@@ -33,6 +33,7 @@ async function initialize() {
     await limits.createIndex({expires:1}, {expireAfterSeconds:0});
     await records.createIndex({created:-1});
     await events.createIndex({date:1,time:1});
+    await events.createIndex({images:1,date:1});
     const hash = process.env.VASCCO_BOOTSTRAP_HASH;
     if (hash) await users.updateOne({email:rootEmail}, {$setOnInsert:{
       email:rootEmail, name:"SuperAdmin", role:"superadmin", hash, created:new Date()

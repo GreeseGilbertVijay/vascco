@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
 import { database, current } from "@/lib/portal";
-import { categories, eventsPath } from "@/lib/events";
+import { categories, eventsPath, eventWindow } from "@/lib/events";
 import { verifyCaptcha } from "@/lib/recaptcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
@@ -63,7 +63,8 @@ export async function POST(req:NextRequest) {
     }
     const {events}=await database();
     const result=await events.insertOne({title,date,time,category,location,address,about,platforms,bookmyshow,insider,phone,images,created:new Date()});
-    return NextResponse.json({url:eventsPath+"/"+result.insertedId},{status:201});
+    const url = date < eventWindow().oldestPublic ? "/dashboard?tab=drafts" : eventsPath+"/"+result.insertedId;
+    return NextResponse.json({url},{status:201});
   } catch {
     await Promise.allSettled(images.map(file=>unlink(path.join(folder,file))));
     return fail("Could not publish this event. Please retry.",503);

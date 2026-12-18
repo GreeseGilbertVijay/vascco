@@ -21,6 +21,7 @@
 .grid a { display: block; }
 .grid img { display: block; width: 100%; aspect-ratio: 1.58; object-fit: cover; }
 .grid article div { padding: 24px; overflow-wrap: anywhere; }
+.expired { display: inline-block; margin-right: 10px; padding: 4px 10px; border-radius: 20px; color: #862e15; background: #ffe7d8; font-size: 13px; }
 .grid small, .detail small { font-size: 13px; font-weight: 800; color: #4947b7; }
 .grid h2 { margin: 8px 0; font: 600 27px/1.15 var(--font-display); letter-spacing: -.04em; }
 .grid time { display: block; font-size: 15px; }

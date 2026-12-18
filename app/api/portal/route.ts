@@ -35,7 +35,7 @@ export async function POST(req:NextRequest) {
     if (action === "role") {
       const actor = await current(session);
       if (actor?.role !== "superadmin" || email === rootEmail) return error("Access denied",403);
-      await users.updateOne({email,role:{$in:["admin","user"]}},{$set:{role:data.role==="admin"?"admin":"user"}});
+      await users.updateOne({email,role:{$in:["admin","customer","user"]}},{$set:{role:data.role==="admin"?"admin":"customer"}});
       return ok("", "/dashboard");
     }
     const windowMs = 900000;
@@ -81,7 +81,7 @@ export async function POST(req:NextRequest) {
     }
     if (action==="signup") {
       if (email===rootEmail) return error("Email already registered.");
-      await users.insertOne({name,email,hash:await hashPassword(password),role:"user",created:new Date()});
+      await users.insertOne({name,email,hash:await hashPassword(password),role:"customer",created:new Date()});
     }
     const user = await users.findOne({email});
     if (!user || !await matches(password,user.hash)) return error("Incorrect email or password.",401);
