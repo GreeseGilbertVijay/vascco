@@ -87,6 +87,7 @@ export default function About() {
                       <dt>
                         {title === "Vascco" ? <a href="/vascco-magazines/">VASCCO ↗</a>
                           : title === "The iPondy Traveler Map" ? <a href="/ipondy-maps/">{title} ↗</a>
+                          : title === "The iPondy Express" ? <a href="/ipondy-express/">{title} ↗</a>
                           : title}
                       </dt>
                       <dd>{description}</dd>

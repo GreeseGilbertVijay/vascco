@@ -10,16 +10,17 @@ const picks = [
   ["Wine & Dine", "wine-and-dine", "dining-1.webp"],
   ["Activities", "activities", "activity-1.webp"],
 ];
-const pages = site.nav.filter(item => !item.href.startsWith("#"));
+const publications = site.nav.filter(item => item.publication);
+const pages = site.nav.filter(item => !item.publication && !item.href.startsWith("#"));
+const mediaLabel = "PUBLICATIONS & MEDIA";
 const sections = site.nav.filter(item => item.href.startsWith("#"));
 
 export default function Header({ home = true, sample = false }: { home?: boolean; sample?: boolean }) {
   const path = usePathname();
   const panel = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const group = useRef<HTMLDivElement>(null);
+  const desktopNav = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [account, setAccount] = useState({href:"/account",label:"Sign in / Sign up"});
 
   useEffect(() => {
@@ -38,12 +39,12 @@ export default function Header({ home = true, sample = false }: { home?: boolean
       last = y;
     };
     const outside = (event: PointerEvent) => {
-      if (!group.current?.contains(event.target as Node)) setExpanded(false);
+      if (!desktopNav.current?.contains(event.target as Node)) setExpanded(null);
     };
     const desktop = matchMedia("(min-width: 1024px)");
     const resize = () => {
       panel.current?.close();
-      setExpanded(false);
+      setExpanded(null);
     };
     desktop.addEventListener("change", resize);
     document.addEventListener("pointerdown", outside);
@@ -57,7 +58,7 @@ export default function Header({ home = true, sample = false }: { home?: boolean
 
   function close() {
     panel.current?.close();
-    setExpanded(false);
+    setExpanded(null);
     setHidden(false);
   }
 
@@ -79,6 +80,32 @@ export default function Header({ home = true, sample = false }: { home?: boolean
       {label}
     </a>
   ));
+  const mediaLinks = publications.map(({href,label}) => (
+    <a key={href} href={href} onClick={close}
+      aria-current={path.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" : undefined}>
+      {label === "Vascco Magazines" ? "Magazines" : label}
+    </a>
+  ));
+
+  function dropdown(id: string, label: string, children: React.ReactNode) {
+    const open = expanded === id;
+    return (
+      <div className={styles.group}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(null); }}
+        onKeyDown={e => {
+          if (e.key === "Escape" && open) {
+            setExpanded(null);
+            e.currentTarget.querySelector("button")?.focus();
+          }
+        }}>
+        <button aria-expanded={open} aria-controls={id} onClick={() => setExpanded(open ? null : id)}>
+          {label} <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+        </button>
+        <div id={id} hidden={!open}>{children}</div>
+      </div>
+    );
+  }
+
   const explore = (
     <div className={styles.explore} onClick={close}>
       <div className={styles.photos}>
@@ -99,19 +126,12 @@ export default function Header({ home = true, sample = false }: { home?: boolean
     <>
       <header className={styles.bar} data-hidden={hidden && !expanded}>
         {logo}
-        <nav className={styles.desktop} aria-label="Main">
+        <nav ref={desktopNav} className={styles.desktop} aria-label="Main">
           {links.slice(0,2)}
-          <div ref={group} className={styles.group}
-            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false); }}
-            onKeyDown={e => {
-              if (e.key === "Escape") { setExpanded(false); trigger.current?.focus(); }
-            }}>
-            <button ref={trigger} aria-expanded={expanded} aria-controls="explore-links" onClick={() => setExpanded(!expanded)}>
-              Explore <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
-            </button>
-            <div id="explore-links" hidden={!expanded}>{explore}</div>
-          </div>
-          {links.slice(2)}
+          {dropdown("explore-links", "Explore", explore)}
+          {links.slice(2, 3)}
+          {dropdown("publication-links", mediaLabel, <div className={styles.media}>{mediaLinks}</div>)}
+          {links.slice(3)}
         </nav>
         <div className={styles.tools}>
           {profile}
@@ -124,7 +144,14 @@ export default function Header({ home = true, sample = false }: { home?: boolean
         onClick={e => { if (e.target === e.currentTarget) close(); }}>
         <div>
           <div className={styles.top}>{logo}<button className={styles.toggle} onClick={close} aria-label="Close menu">&times;</button></div>
-          <nav aria-label="Main">{links}</nav>
+          <nav aria-label="Main">
+            {links.slice(0, 3)}
+            <details>
+              <summary>{mediaLabel}</summary>
+              {mediaLinks}
+            </details>
+            {links.slice(3)}
+          </nav>
           <h2>Explore Pondy</h2>
           {explore}
           {profile}
