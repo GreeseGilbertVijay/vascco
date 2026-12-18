@@ -26,6 +26,7 @@ export const site = {
   nav: [
     { label: "About Us", href: "/about" },
     { label: "Vascco Magazines", href: "/vascco-magazines/" },
+    { label: "iPondy Maps", href: "/ipondy-maps/" },
     { label: "Services", href: "#services" },
     { label: "Process", href: "#process" },
     { label: "Projects", href: "#projects" },

@@ -82,6 +82,11 @@
 .drawer nav a::after { content: "↗"; margin-left: auto; font-size: 19px; }
 .drawer h2 { margin: 24px 0 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .15em; }
 .drawer .profile { margin-top: 20px; }
+@media (min-width: 1024px) and (max-width: 1220px) {
+  .bar { padding-inline: 3vw; }
+  .desktop > a, .group button { padding-inline: 9px; }
+  .tools .profile { padding-inline: 15px; }
+}
 @media (max-width: 1023px) {
   .bar { height: 74px; }
   .desktop, .tools span { display: none; }

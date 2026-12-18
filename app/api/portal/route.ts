@@ -1,6 +1,8 @@
 ﻿import { after, NextRequest, NextResponse } from "next/server";
 import { current, database, digest, hashPassword, mail, matches, rootEmail, support, token } from "@/lib/portal";
 import issues from "@/app/vascco-magazines/issues.json";
+import { verifyCaptcha } from "@/lib/recaptcha";
+import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
 const error = (message:string, status=400) => NextResponse.json({message},{status});
 const ok = (message="", url="") => NextResponse.json({message,url});
@@ -15,6 +17,10 @@ export async function POST(req:NextRequest) {
     const data = await req.json();
     const field = (key:string):string => typeof data[key] === "string" ? data[key].trim() : "";
     const action = field("action");
+    if (!["signin","signup","forgot","reset","download","contact","role","logout"].includes(action))
+      return error("Invalid action");
+    if (recaptchaEnabled && !await verifyCaptcha(field("captcha"), action))
+      return error("reCAPTCHA verification failed. Please try again.",403);
     const {users,records,limits} = await database();
     const session = req.cookies.get("vascco")?.value;
     if (action === "logout") {
@@ -31,7 +37,6 @@ export async function POST(req:NextRequest) {
       await users.updateOne({email,role:{$in:["admin","user"]}},{$set:{role:data.role==="admin"?"admin":"user"}});
       return ok("", "/dashboard");
     }
-    if (!["signin","signup","forgot","reset","download","contact"].includes(action)) return error("Invalid action");
     const windowMs = 900000;
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
     for (const [key,max] of [[email,action==="forgot"?3:12],["ip:"+ip,80]] as const) {

@@ -6,8 +6,8 @@ const display = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"
 const body = Manrope({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "VASCCO — Design, Build & Deliver",
-  description: "Vascco brings planning, engineering and execution under one roof.",
+  title: "Vascco: Explore Pondicherry with Your guide to stays, dining, events, and shopping",
+  description: "Discover places to stay, dine and shop in Pondicherry, explore local events and plan your visit with Vascco magazines and iPondy maps.",
   icons: {
     icon: { url: "/vascco%20favicon.jpg", type: "image/jpeg", sizes: "32x32" },
     apple: "/vascco%20favicon.jpg",

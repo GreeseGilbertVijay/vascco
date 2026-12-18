@@ -84,7 +84,11 @@ export default function About() {
                 <dl>
                   {group.items.map(([title, description]) => (
                     <div key={title}>
-                      <dt>{title === "Vascco" ? <a href="/vascco-magazines/">VASCCO ↗</a> : title}</dt>
+                      <dt>
+                        {title === "Vascco" ? <a href="/vascco-magazines/">VASCCO ↗</a>
+                          : title === "The iPondy Traveler Map" ? <a href="/ipondy-maps/">{title} ↗</a>
+                          : title}
+                      </dt>
                       <dd>{description}</dd>
                     </div>
                   ))}

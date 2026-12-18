@@ -1,0 +1,51 @@
+﻿:global(html.is-loading):has(.maps), :global(html.is-loading) body:has(.maps) { overflow: visible; }
+:global(html.is-loading):has(.reader[open]) { overflow: hidden; }
+.maps {
+  color: #20245d;
+  background: linear-gradient(155deg,#fff9e9,#fbfbf8 55%,#e4f0ff);
+  padding: clamp(122px,11vw,180px) max(var(--pad), (100vw - 1480px)/2) 100px;
+  min-height: 95svh;
+}
+.label { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .13em; }
+.label::before { content: ""; display: inline-block; width: 28px; height: 3px; background: #ffba19; vertical-align: middle; margin-right: 10px; }
+.maps h1 { font: 500 clamp(50px,7vw,104px)/1 var(--font-display); letter-spacing: -.065em; margin: 16px 0; }
+.maps em { font-family: Georgia,serif; }
+.grid { display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 2vw; margin-top: 42px; }
+.grid article { min-width: 0; position: relative; }
+.card { border: none; background: none; color: inherit; width: 100%; text-align: left; display: block; }
+.art { display: grid; place-items: center; position: relative; height: clamp(240px,27vw,440px); border-radius: 20px; background: #cae4ef; overflow: hidden; }
+.grid article:first-child .art { background: #f6dc96; }
+.grid article:last-child .art { background: #dbddf9; }
+.art img { position: absolute; height: 80%; max-width: 88%; object-fit: contain; filter: drop-shadow(0 10px 10px #19264e33); transition: transform .35s; }
+.card:hover img { transform: scale(1.04); }
+.art small { position: absolute; top: 14px; left: 14px; background: #20245d; color: white; padding: 5px 12px; border-radius: 30px; font-size: 12px; font-weight: 700; }
+.card strong { display: block; font: 600 clamp(22px,2vw,32px)/1.2 var(--font-display); letter-spacing: -.04em; margin: 20px 0 13px; }
+.grid a, .preview { font-size: 14px; font-weight: 700; }
+.grid a { position: absolute; bottom: 2px; right: 0; text-decoration: underline; text-underline-offset: 4px; }
+.reader { margin: auto; width: min(96vw,1300px); max-width: 100%; height: 94dvh; max-height: 100dvh; border: none; border-radius: 18px; background: #161938; color: white; }
+.reader[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.reader::backdrop { background: #0b0e22cd; }
+.toolbar, .toolbar div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.toolbar { padding: 10px 18px; justify-content: space-between; font-size: 15px; }
+.toolbar button { min-width: 42px; height: 42px; border: 0; background: #ffffff19; color: white; font-size: 22px; border-radius: 12px; }
+.toolbar button[aria-label="Reset zoom"] { font-size: 14px; padding: 0 6px; }
+.toolbar button:hover:not(:disabled) { background: #ffba19; color: #20245d; }
+.toolbar button:disabled { opacity: .4; cursor: default; }
+.toolbar a { color: #ffca49; font-weight: 700; }
+.viewer { overflow: auto; background: #0c0e21; overscroll-behavior: contain; min-width: 0; }
+.viewer img { object-fit: contain; display: block; }
+@media(max-width: 1050px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 36px 20px; }
+  .grid article:first-child { grid-column: 1/-1; }
+  .grid article:first-child .art { height: min(55vw,460px); }
+}
+@media(max-width: 620px) {
+  .grid { grid-template-columns: 1fr; }
+  .art { height: 330px; }
+  .grid article:first-child .art { height: 68vw; }
+  .label { font-size: 10px; }
+  .toolbar { padding: 8px; font-size: 14px; }
+  .toolbar, .toolbar div { gap: 3px; }
+  .toolbar a { width: 100%; text-align: center; padding: 9px; }
+  .reader { width: 100%; height: 100dvh; border-radius: 0; }
+}

@@ -316,6 +316,10 @@ html.is-loading:has(.portal), html.is-loading:has(.portal) body { overflow: auto
 .portal-form { display: grid; gap: 15px; margin-top: 18px; font-size: 14px; }
 .portal-form label { display: grid; gap: 5px; font-weight: 600; }
 .portal-form input, .portal-form textarea { width: 100%; min-width: 0; padding: 11px 14px; border-radius: 9px; border: 1px solid #bbb; font: 400 16px var(--font-body); }
+.password-field { position: relative; }
+.portal-form .password-field input { padding-right: 48px; }
+.password-field input::-ms-reveal { display: none; }
+.password-field button { position: absolute; bottom: 1px; right: 2px; height: 44px; width: 44px; display: grid; place-items: center; background: transparent; color: #20245d; border: 0; border-radius: 8px; }
 .portal-form .btn { justify-self: start; }
 .contact .portal-form { color: white; }
 .contact .portal-form .btn { background: white; color: var(--ink); }
@@ -326,3 +330,10 @@ html.is-loading:has(.portal), html.is-loading:has(.portal) body { overflow: auto
 .download-gate > button { float: right; font-size: 26px; width: 36px; }
 html:has(.download-gate[open]) { overflow: hidden; }
 @media (max-width: 680px) { .dashboard article { grid-template-columns: 1fr; } }
+
+.contact-socials { margin-top: 28px; padding-top: 22px; border-top: 1px solid #d7dbe8; color: #20245d; }
+.contact-socials h2 { font: 600 20px var(--font-display); margin-bottom: 14px; }
+.contact-socials .socials { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.contact-socials .socials a { display: flex; gap: 9px; align-items: center; padding: 12px; border-radius: 12px; background: #edf0f7; text-decoration: none; font-size: 14px; font-weight: 700; }
+.contact-socials .socials a:hover, .contact-socials .socials a:focus-visible { background: #ffca50; }
+@media (max-width: 375px) { .contact-socials .socials a { font-size: 12px; padding: 12px 6px; gap: 5px; } }

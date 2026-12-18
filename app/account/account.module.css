@@ -1,0 +1,82 @@
+﻿.account:global(.portal) {
+  display: grid;
+  align-items: center;
+  padding: 116px var(--pad) 36px;
+  background: linear-gradient(115deg,#fff7e6,#f5f7fc 60%,#dce8fa);
+  color: #20245d;
+}
+.panel {
+  margin: auto;
+  width: min(100%,1180px);
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: white;
+  border-radius: 30px;
+  box-shadow: 0 24px 70px #19265518;
+  overflow: hidden;
+}
+.destination {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(550px,69svh,740px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 34px;
+  padding: clamp(30px,4vw,64px);
+  color: white;
+  background: #20245d;
+}
+.scene, .destination::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.destination::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg,#10163cf5,#111d47ac 45%,#12143808 88%);
+}
+.location { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .16em; }
+.location::before { content: ""; display: inline-block; background: #ffbe2f; width: 28px; height: 3px; vertical-align: middle; margin-right: 12px; }
+.headline { font: 500 clamp(52px,6vw,82px)/1 var(--font-display); letter-spacing: -.065em; margin: 18px 0; }
+.headline em { font: italic 1em/1 Georgia,serif; color: #ffca50; letter-spacing: -.055em; }
+.summary { font-size: clamp(15px,1.25vw,18px); font-weight: 500; max-width: 34ch; }
+.gallery { display: flex; gap: 14px; }
+.gallery button { width: 68px; height: 50px; background: none; border: none; border-radius: 10px; transition: transform .2s; }
+.gallery img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
+.gallery button[aria-pressed=true] { outline: 2px solid #ffca50; outline-offset: 3px; }
+.gallery button:hover { transform: translateY(-3px); }
+.gallery button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.account .panel section { width: 100%; background: white; box-shadow: none; padding: clamp(32px,5vw,72px); }
+.panel section nav { margin: 0 0 30px; gap: 4px; background: #f0f2f8; border-radius: 30px; padding: 5px; }
+.panel nav a { flex: 1; padding: 10px 0; text-align: center; font-weight: 700; text-decoration: none; border-radius: 24px; }
+.panel nav a[aria-current] { background: white; box-shadow: 0 2px 7px #111d471a; }
+.panel section h1 { font-size: clamp(32px,3.2vw,46px); margin: 0 0 12px; }
+.panel section p { font-size: 15px; color: #505672; }
+.panel form { gap: 18px; margin-top: 26px; }
+.panel form input { border-color: #d6daea; border-radius: 12px; }
+.panel input:focus { outline: 2px solid #444a90; outline-offset: 1px; }
+.panel form :global(.btn) { width: 100%; justify-content: center; background: #20245d; font-weight: 700; font-size: 16px; }
+.panel form :global(.btn)::before { background: #393f82; }
+.links { display: flex; gap: 14px; justify-content: space-between; flex-wrap: wrap; }
+.links a { margin-top: 20px; font-weight: 600; font-size: 14px; }
+@media (max-width: 800px) {
+  .account:global(.portal) { padding: 92px 16px 24px; }
+  .panel { grid-template-columns: 1fr; max-width: 570px; border-radius: 22px; }
+  .destination { min-height: 200px; padding: 25px 22px; gap: 16px; }
+  .headline { font-size: clamp(38px,10vw,56px); margin: 8px 0; }
+  .location { font-size: 9px; }
+  .summary { font-size: 13px; max-width: 27ch; }
+  .gallery { position: absolute; top: 20px; right: 16px; flex-direction: column; gap: 9px; }
+  .gallery button { width: 43px; height: 40px; }
+  .account .panel section { padding: 24px 22px 30px; }
+  .panel section nav { margin-bottom: 22px; }
+  .panel form { margin-top: 18px; gap: 14px; }
+}
+@media (max-width: 380px) {
+  .gallery { display: none; }
+}
