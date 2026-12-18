@@ -1,0 +1,65 @@
+﻿:global(html.is-loading):has(.page), :global(html.is-loading) body:has(.page) { overflow: visible; }
+.page {
+  color: #20245d;
+  padding: clamp(116px,10vw,158px) var(--pad) 54px;
+  background: linear-gradient(130deg,#fff8e8,#f8f8fc 48%,#e4edfb);
+}
+.panel, .follow { max-width: 1180px; margin: auto; }
+.panel {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  overflow: hidden;
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 18px 60px #17205d17;
+}
+.intro, .enquiry { min-width: 0; padding: clamp(32px,4vw,64px); }
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  color: white;
+  background: linear-gradient(0deg,#0c1643fa,#101f4dbd 50%,#14235500 95%),url('/tours.jpg') center / cover;
+}
+.kicker { font-weight: 800; text-transform: uppercase; font-size: 12px; letter-spacing: .14em; }
+.kicker::before { content: ""; display: inline-block; width: 30px; height: 3px; background: #ffca50; margin-right: 12px; vertical-align: middle; }
+.intro h1 { font: 500 clamp(52px,6vw,82px)/1 var(--font-display); letter-spacing: -.065em; margin: 20px 0; }
+.intro em { color: #ffca50; font-family: Georgia,serif; }
+.intro p { max-width: 37ch; }
+.email { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; margin-top: 30px; padding-block: 8px; }
+.email svg { color: #ffca50; }
+.email:hover { text-decoration: underline; text-underline-offset: 5px; }
+.enquiry h2, .follow h2 { font: 500 clamp(30px,3vw,44px)/1.1 var(--font-display); letter-spacing: -.05em; }
+.enquiry form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 28px; }
+.enquiry form > * { grid-column: 1/-1; min-width: 0; }
+.enquiry label:nth-of-type(-n+2) { grid-column: auto; }
+.enquiry input, .enquiry textarea { background: #fafbfe; border-color: #d7dcec; }
+.enquiry textarea { resize: vertical; }
+.enquiry input:focus, .enquiry textarea:focus { outline: 2px solid #424b90; outline-offset: 1px; }
+.enquiry small { color: #555e76; font-size: 13px; }
+.enquiry form button { background: #20245d; width: 100%; justify-content: center; font-weight: 700; font-size: 16px; }
+.enquiry form button::after { content: "↗"; color: #ffca50; font-size: 19px; }
+.enquiry form button::before { background: #393f82; }
+.follow, .follow :global(.socials), .follow a { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.follow { justify-content: space-between; margin-top: 44px; gap: 22px; }
+.follow h2 { font-size: 28px; }
+.follow a { background: white; border-radius: 30px; font-size: 14px; font-weight: 700; padding: 13px 20px; transition: background .2s; }
+.follow a:hover, .follow a:focus-visible { background: #ffca50; }
+@media (max-width: 850px) {
+  .page { padding-top: 94px; }
+  .panel { grid-template-columns: minmax(0,1fr); }
+  .intro { min-height: 340px; background-image: linear-gradient(0deg,#0c1643fa,#101f4d99 80%,#14235544),url('/tours.jpg'); }
+  .intro p { max-width: 50ch; }
+  .email { margin-top: 16px; }
+}
+@media (max-width: 540px) {
+  .intro, .enquiry { padding: 28px 20px; }
+  .intro { font-size: 15px; min-height: 300px; }
+  .kicker { font-size: 10px; }
+  .intro h1 { font-size: 12vw; margin: 15px 0; }
+  .enquiry form { grid-template-columns: 1fr; gap: 14px; }
+  .follow { margin-top: 32px; }
+  .follow :global(.socials) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .follow a { font-size: 13px; gap: 7px; padding: 13px 10px; justify-content: center; }
+}

@@ -7,6 +7,7 @@ import { recaptchaEnabled } from "@/lib/recaptcha-config";
 const error = (message:string, status=400) => NextResponse.json({message},{status});
 const ok = (message="", url="") => NextResponse.json({message,url});
 const staff = (role:string) => ["admin","superadmin"].includes(role);
+const sessionSeconds = 31 * 24 * 60 * 60;
 
 export async function POST(req:NextRequest) {
   if (req.headers.get("origin") !== req.nextUrl.origin && req.headers.get("sec-fetch-site") !== "same-origin")
@@ -85,10 +86,11 @@ export async function POST(req:NextRequest) {
     const user = await users.findOne({email});
     if (!user || !await matches(password,user.hash)) return error("Incorrect email or password.",401);
     const value = token();
-    const result = await users.updateOne({_id:user._id,hash:user.hash},{$set:{session:digest(value),until:new Date(Date.now()+86400000)}});
+    const until = new Date(Date.now() + sessionSeconds * 1000);
+    const result = await users.updateOne({_id:user._id,hash:user.hash},{$set:{session:digest(value),until}});
     if (!result.matchedCount) return error("Please sign in again.");
     const response = ok("", staff(user.role)?"/dashboard":"/account");
-    response.cookies.set("vascco",value,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:86400});
+    response.cookies.set("vascco",value,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:sessionSeconds});
     return response;
   } catch (e) {
     if ((e as {code?:number})?.code===11000) return error("Email already registered.");
