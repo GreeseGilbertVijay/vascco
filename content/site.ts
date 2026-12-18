@@ -25,6 +25,7 @@ export const site = {
   },
   nav: [
     { label: "About Us", href: "/about" },
+    { label: "Events", href: "/events-pondicherry/" },
     { label: "Vascco Magazines", href: "/vascco-magazines/" },
     { label: "iPondy Maps", href: "/ipondy-maps/" },
     { label: "Services", href: "#services" },

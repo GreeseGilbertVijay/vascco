@@ -1,31 +1,8 @@
 ﻿"use client";
 
 import { useState } from "react";
-import Script from "next/script";
+import { Captcha, getCaptcha } from "./Captcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
-
-const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready(callback: () => void): void;
-      execute(key: string, options: {action: string}): Promise<string>;
-    };
-  }
-}
-
-function getCaptcha(action: string) {
-  const api = window.grecaptcha;
-  if (!siteKey || !api) return Promise.resolve("");
-  return new Promise<string>((resolve, reject) => {
-    const timeout = setTimeout(() => resolve(""), 12000);
-    api.ready(() => {
-      Promise.resolve().then(() => api.execute(siteKey, {action}))
-        .then(resolve, reject).finally(() => clearTimeout(timeout));
-    });
-  });
-}
 
 const labels = {
   signup:"Create account", signin:"Sign in", forgot:"Send reset code", reset:"Reset password",
@@ -70,7 +47,7 @@ export default function PortalForm({mode, issue, close, email, role, view=false}
       } catch { setNotice("Could not connect. Please try again."); }
       finally { setBusy(false); }
     }}>
-      {recaptchaEnabled && siteKey && <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} />}
+      <Captcha />
       {(lead || mode==="signup") && <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>}
       {lead && <label>Phone<input type="tel" name="phone" autoComplete="tel" maxLength={24} required /></label>}
       {!compact && <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>}

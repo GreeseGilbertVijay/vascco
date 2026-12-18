@@ -82,10 +82,14 @@
 .drawer nav a::after { content: "↗"; margin-left: auto; font-size: 19px; }
 .drawer h2 { margin: 24px 0 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .15em; }
 .drawer .profile { margin-top: 20px; }
-@media (min-width: 1024px) and (max-width: 1220px) {
+@media (min-width: 1024px) and (max-width: 1350px) {
   .bar { padding-inline: 3vw; }
   .desktop > a, .group button { padding-inline: 9px; }
   .tools .profile { padding-inline: 15px; }
+}
+@media (min-width: 1024px) and (max-width: 1150px) {
+  .desktop { font-size: 13px; gap: 0; }
+  .tools .profile span { display: none; }
 }
 @media (max-width: 1023px) {
   .bar { height: 74px; }

@@ -1,5 +1,6 @@
 ﻿import { MongoClient } from "mongodb";
 import nodemailer from "nodemailer";
+import type { EventInfo } from "./events";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
@@ -25,16 +26,18 @@ async function initialize() {
   const db = client.db("vascco");
   const users = db.collection("vascco_users");
   const records = db.collection("vascco_records");
+  const events = db.collection<EventInfo>("vascco_events");
   const limits = db.collection<{_id:string, count:number, expires:Date}>("vascco_limits");
   try {
     await users.createIndex({email:1}, {unique:true});
     await limits.createIndex({expires:1}, {expireAfterSeconds:0});
     await records.createIndex({created:-1});
+    await events.createIndex({date:1,time:1});
     const hash = process.env.VASCCO_BOOTSTRAP_HASH;
     if (hash) await users.updateOne({email:rootEmail}, {$setOnInsert:{
       email:rootEmail, name:"SuperAdmin", role:"superadmin", hash, created:new Date()
     }}, {upsert:true});
-    return {users, records, limits};
+    return {users, records, limits, events};
   } catch (error) {
     await client.close();
     throw error;
