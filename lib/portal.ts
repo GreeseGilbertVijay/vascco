@@ -20,8 +20,9 @@ export async function matches(password: string, hash: string) {
 }
 
 async function initialize() {
-  const client = new MongoClient(process.env.VASCCO_LOCAL_URI || process.env.MONGODB_URI!, {serverSelectionTimeoutMS: 8000});
-  const db = client.db();
+  const devUri = process.env.NODE_ENV === "development" ? process.env.VASCCO_DEV_URI : undefined;
+  const client = new MongoClient(devUri || process.env.VASCCO_LOCAL_URI || process.env.MONGODB_URI!, {serverSelectionTimeoutMS: 8000});
+  const db = client.db("vascco");
   const users = db.collection("vascco_users");
   const records = db.collection("vascco_records");
   const limits = db.collection<{_id:string, count:number, expires:Date}>("vascco_limits");
