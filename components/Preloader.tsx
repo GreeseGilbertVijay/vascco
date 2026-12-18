@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
+import styles from "./Preloader.module.css";
 
 /** Paper preloader with a progress line; wipes upward when done, then fires `vascco:loaded`. */
-export default function Preloader() {
+export default function Preloader({ home = false }: { home?: boolean }) {
   const [pct, setPct] = useState(0);
   const [done, setDone] = useState(false);
   const [gone, setGone] = useState(false);
@@ -37,6 +38,23 @@ export default function Preloader() {
   }, []);
 
   if (gone) return null;
+  if (home) return (
+    <div className={`preloader ${styles.pondy}${done ? " done" : ""}`} role="status" aria-label="Loading Vascco">
+      <div className={styles.labels}><span>Pondicherry</span><span>Stay · Dine · Discover</span></div>
+      <div className={styles.arch} aria-hidden />
+      <div className={styles.content}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
+        <p>Explore Pondy,<br /><em>one street at a time.</em></p>
+        <div className={styles.track} aria-hidden><i style={{ width: `${pct}%` }} /></div>
+        Finding places to stay <span aria-hidden>{pct}%</span>
+      </div>
+      <svg className={styles.waves} viewBox="0 0 1440 82" preserveAspectRatio="none" aria-hidden>
+        <path fill="#cac9e0" d="M0 19q180-37 360 0t360 0 360 0 360 0V82H0Z" />
+        <path fill="currentColor" d="M0 45q180-28 360 0t360 0 360 0 360 0V82H0Z" />
+      </svg>
+    </div>
+  );
   return (
     <div className={`preloader grid-bg${done ? " done" : ""}`} role="status" aria-live="polite" aria-label="Loading Vascco">
       <div className="guide" style={{ left: "calc(50% - 230px)" }} aria-hidden />

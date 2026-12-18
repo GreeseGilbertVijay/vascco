@@ -79,9 +79,10 @@ export const site = {
     phone: "+91 00000 00000",
     address: "Your office address, City, India",
     socials: [
-      { label: "Instagram", href: "#" },
-      { label: "LinkedIn", href: "#" },
-      { label: "Facebook", href: "#" },
+      { label: "YouTube", href: "https://www.youtube.com/@ipondy5754" },
+      { label: "Instagram", href: "https://www.instagram.com/vascco_pondy" },
+      { label: "X (Twitter)", href: "https://twitter.com/PondyI" },
+      { label: "Facebook", href: "https://www.facebook.com/vasccotravelmagazine" },
     ],
   },
   footer: {

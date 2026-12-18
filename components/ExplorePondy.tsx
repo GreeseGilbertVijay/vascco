@@ -36,6 +36,9 @@ export default function ExplorePondy() {
             </summary>
             <div className={styles.guide}>
               <p>{guide}</p>
+              {photo === "stay" && <a href="#stays">See Vascco’s picks ↓</a>}
+              {photo === "wine" && <a href="#wine-and-dine">See dining picks ↓</a>}
+              {photo === "activities" && <a href="#activities">See activity picks ↓</a>}
               {photo === "places" && <small>
                 <a href="https://commons.wikimedia.org/wiki/File:French_Quarter,_Pondicherry_(12)_(37255940210).jpg">Photo by Richard Mortel</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · cropped
               </small>}

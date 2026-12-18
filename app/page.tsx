@@ -1,4 +1,5 @@
 import ExplorePondy from "@/components/ExplorePondy";
+import Picks from "@/components/Picks";
 import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
 import Footer from "@/components/Footer";
@@ -7,10 +8,13 @@ import Opening from "./about/Opening";
 export default function Home() {
   return (
     <>
-      <Preloader />
+      <Preloader home />
       <Header />
       <Opening withPreloader />
       <ExplorePondy />
+      <Picks id="stays" />
+      <Picks id="wine-and-dine" />
+      <Picks id="activities" />
       <Footer />
     </>
   );
