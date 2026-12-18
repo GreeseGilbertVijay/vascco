@@ -66,22 +66,7 @@ button { font: inherit; cursor: pointer; }
 .preloader .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.2s linear; }
 .preloader .pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-/* ---------- Header ---------- */
-.header { background: rgba(251, 251, 248, 0.9); backdrop-filter: blur(10px);
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px var(--pad);
-  transition: transform 0.6s var(--ease), background 0.4s, backdrop-filter 0.4s;
-}
-.header.scrolled { background: rgba(251, 251, 248, 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.header.hidden { transform: translateY(-100%); }
-.brand { display: block; line-height: 0; }
-.brand img { height: 46px; width: auto; }
-@media (max-width: 600px) { .brand img { height: 38px; } }
-.header nav { display: flex; gap: 32px; font-size: 14px; }
-.header nav a { position: relative; }
-.header nav a::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
-.header nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+/* ---------- Buttons ---------- */
 .btn {
   position: relative; display: inline-flex; align-items: center; gap: 12px; overflow: hidden;
   padding: 14px 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; border: 0; isolation: isolate;
@@ -90,27 +75,6 @@ button { font: inherit; cursor: pointer; }
 .btn:hover::before { transform: translateY(0); border-radius: 0; }
 .btn .arrow { transition: transform 0.5s var(--ease); }
 .btn:hover .arrow { transform: translateX(4px) rotate(-45deg); }
-.menu-btn { display: none; background: none; border: 0; width: 44px; height: 44px; position: relative; z-index: 120; }
-.menu-btn span { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--ink); transition: transform 0.5s var(--ease), top 0.5s var(--ease); }
-.menu-btn span:nth-child(1) { top: 17px; }
-.menu-btn span:nth-child(2) { top: 25px; }
-.menu-open .menu-btn span { background: #fff; }
-.menu-open .menu-btn span:nth-child(1) { top: 21px; transform: rotate(45deg); }
-.menu-open .menu-btn span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
-.menu-panel {
-  position: fixed; inset: 0; z-index: 110; background: var(--ink); color: #fff;
-  display: flex; flex-direction: column; justify-content: center; padding: var(--pad);
-  clip-path: circle(0% at calc(100% - 42px) 40px); transition: clip-path 0.9s var(--ease);
-}
-.menu-open .menu-panel { clip-path: circle(150% at calc(100% - 42px) 40px); }
-.menu-panel a { font-family: var(--font-display); font-size: clamp(40px, 11vw, 72px); letter-spacing: -0.05em; line-height: 1.15; display: block; overflow: hidden; }
-.menu-panel a span { display: inline-block; transform: translateY(110%); transition: transform 0.8s var(--ease); }
-.menu-open .menu-panel a span { transform: translateY(0); }
-@media (max-width: 860px) {
-  .header nav, .header .btn { display: none; }
-  .menu-btn { display: block; }
-}
-
 /* ---------- Intro: scroll story ---------- */
 .intro { height: 1150vh; position: relative; background: #0d0722; }
 .intro-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -328,6 +292,7 @@ form.enquiry .btn:hover { color: #fff; }
 .footer-logo img { height: 56px; width: auto; }
 .footer-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; color: #a9a9a0; font-size: 14px; }
 .footer-top nav, .footer-top .socials { display: flex; gap: 24px; flex-wrap: wrap; }
+.footer-top .socials a { display: inline-flex; align-items: center; gap: 7px; }
 .footer-top a:hover { color: var(--accent); }
 .footer .giant { font-family: var(--font-display); font-weight: 600; font-size: clamp(80px, 22vw, 380px); letter-spacing: -0.07em; line-height: 0.8; margin-top: 64px; white-space: nowrap; }
 .footer .giant span { display: inline-block; }
@@ -340,3 +305,24 @@ form.enquiry .btn:hover { color: #fff; }
   .preloader { transition: opacity 0.2s; }
   .preloader.done { transform: none; opacity: 0; }
 }
+
+html.is-loading:has(.portal), html.is-loading:has(.portal) body { overflow: auto; }
+.portal { min-height: 100svh; padding: 128px var(--pad) 64px; background: linear-gradient(135deg, var(--sky),var(--paper-2)); }
+.portal section, .download-gate { margin: auto; width: min(100%, 490px); padding: clamp(24px,4vw,48px); background: var(--paper); border: 0; border-radius: 22px; box-shadow: 0 20px 60px #162b4820; overflow-wrap: anywhere; }
+.portal h1 { font-size: clamp(34px,4vw,54px); margin: 12px 0 24px; }
+.portal nav { display: flex; flex-wrap: wrap; gap: 18px; margin: 20px 0; }
+.portal a { text-decoration: underline; text-underline-offset: 4px; font-size: 15px; }
+.portal a[aria-current=true] { font-weight: 800; text-decoration-color: var(--accent); }
+.portal-form { display: grid; gap: 15px; margin-top: 18px; font-size: 14px; }
+.portal-form label { display: grid; gap: 5px; font-weight: 600; }
+.portal-form input, .portal-form textarea { width: 100%; min-width: 0; padding: 11px 14px; border-radius: 9px; border: 1px solid #bbb; font: 400 16px var(--font-body); }
+.portal-form .btn { justify-self: start; }
+.contact .portal-form { color: white; }
+.contact .portal-form .btn { background: white; color: var(--ink); }
+.portal .dashboard { width: 100%; }
+.dashboard article { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 16px; padding-block: 18px; border-top: 1px solid var(--line); font-size: 15px; white-space: pre-wrap; }
+.download-gate { width: min(92vw,420px); padding: 26px; max-height: 94dvh; }
+.download-gate::backdrop { background: #121924ad; }
+.download-gate > button { float: right; font-size: 26px; width: 36px; }
+html:has(.download-gate[open]) { overflow: hidden; }
+@media (max-width: 680px) { .dashboard article { grid-template-columns: 1fr; } }

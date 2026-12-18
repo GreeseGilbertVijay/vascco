@@ -1,0 +1,63 @@
+﻿import { MongoClient } from "mongodb";
+import nodemailer from "nodemailer";
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+
+const derive = promisify(scrypt);
+export const rootEmail = "greesegilbertvijay@gmail.com";
+export const support = "support@vascco.in";
+export const token = () => randomBytes(32).toString("hex");
+export const digest = (value: string) => createHmac("sha256", process.env.JWT_SECRET!).update(value).digest("hex");
+
+export async function hashPassword(password: string, salt = token()) {
+  const key = await derive(password, salt, 64) as Buffer;
+  return salt + ":" + key.toString("hex");
+}
+
+export async function matches(password: string, hash: string) {
+  const actual = await hashPassword(password, hash.split(":")[0]);
+  return timingSafeEqual(Buffer.from(actual), Buffer.from(hash));
+}
+
+async function initialize() {
+  const client = new MongoClient(process.env.VASCCO_LOCAL_URI || process.env.MONGODB_URI!, {serverSelectionTimeoutMS: 8000});
+  const db = client.db();
+  const users = db.collection("vascco_users");
+  const records = db.collection("vascco_records");
+  const limits = db.collection<{_id:string, count:number, expires:Date}>("vascco_limits");
+  try {
+    await users.createIndex({email:1}, {unique:true});
+    await limits.createIndex({expires:1}, {expireAfterSeconds:0});
+    await records.createIndex({created:-1});
+    const hash = process.env.VASCCO_BOOTSTRAP_HASH;
+    if (hash) await users.updateOne({email:rootEmail}, {$setOnInsert:{
+      email:rootEmail, name:"SuperAdmin", role:"superadmin", hash, created:new Date()
+    }}, {upsert:true});
+    return {users, records, limits};
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
+}
+let connection: ReturnType<typeof initialize> | undefined;
+export function database() {
+  return connection ??= initialize().catch(error => { connection = undefined; throw error; });
+}
+
+export async function current(session?: string) {
+  if (!session) return null;
+  const {users} = await database();
+  return users.findOne({session:digest(session), until:{$gt:new Date()}},
+    {projection:{name:1,email:1,role:1}});
+}
+
+const env = process.env;
+export const smtp = nodemailer.createTransport({
+  host:env.SMTP_HOST, port:Number(env.SMTP_PORT), secure:env.SMTP_SECURE === "true",
+  requireTLS:true, auth:{user:env.SMTP_USER, pass:env.SMTP_PASSWORD},
+  connectionTimeout:8000, greetingTimeout:8000, socketTimeout:15000
+});
+export function mail(to:string, subject:string, text:string, replyTo?:string) {
+  return smtp.sendMail({from:env.SMTP_FROM || env.SMTP_USER, to, subject, text, replyTo});
+}
+

@@ -25,10 +25,11 @@ export const site = {
   },
   nav: [
     { label: "About Us", href: "/about" },
+    { label: "Vascco Magazines", href: "/vascco-magazines/" },
     { label: "Services", href: "#services" },
     { label: "Process", href: "#process" },
     { label: "Projects", href: "#projects" },
-    { label: "Contact", href: "#contact" },
+    { label: "Contact Us", href: "/contact" },
   ],
   hero: {
     eyebrow: "Vascco — Design · Build · Deliver",

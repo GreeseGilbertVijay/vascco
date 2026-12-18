@@ -1,54 +1,135 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
+import styles from "./Header.module.css";
 
-/** Fixed header: hides on scroll down, returns on scroll up; circular clip-path mobile menu. */
+const picks = [
+  ["Stays", "stays", "stay-1.jpg"],
+  ["Wine & Dine", "wine-and-dine", "dining-1.webp"],
+  ["Activities", "activities", "activity-1.webp"],
+];
+const pages = site.nav.filter(item => !item.href.startsWith("#"));
+const sections = site.nav.filter(item => item.href.startsWith("#"));
+
 export default function Header({ home = true, sample = false }: { home?: boolean; sample?: boolean }) {
-  const link = (href: string) => !sample && href.startsWith("#") ? "/sample" + href : href;
-  const [scrolled, setScrolled] = useState(false);
+  const path = usePathname();
+  const panel = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const group = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [account, setAccount] = useState({href:"/account",label:"Sign in / Sign up"});
 
   useEffect(() => {
-    let last = 0;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 40);
-      setHidden(y > last && y > 300);
-      last = y;
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    return () => removeEventListener("scroll", onScroll);
+    fetch("/api/portal").then(res => res.json()).then(({role}) => {
+      if (role === "user") setAccount({href:"/account",label:"My account"});
+      if (role === "admin" || role === "superadmin") setAccount({href:"/dashboard",label:"Dashboard"});
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("menu-open", open);
-    if (open) window.__lenis?.stop(); else window.__lenis?.start();
-  }, [open]);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 300);
+      last = y;
+    };
+    const outside = (event: PointerEvent) => {
+      if (!group.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    const desktop = matchMedia("(min-width: 1024px)");
+    const resize = () => {
+      panel.current?.close();
+      setExpanded(false);
+    };
+    desktop.addEventListener("change", resize);
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      desktop.removeEventListener("change", resize);
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
-  return (
-    <>
-      <header className={`header${scrolled ? " scrolled" : ""}${hidden && !open ? " hidden" : ""}`}>
-        <a href={home ? "#top" : "/"} className="brand" aria-label="Vascco home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/vascco%20logo.png" alt="Vascco — Travel & Lifestyle Inspired" width={1000} height={314} />
-        </a>
-        <nav aria-label="Main">
-          {site.nav.map((n) => <a key={n.href} href={link(n.href)}>{n.label}</a>)}
-        </nav>
-        <a href={link(site.hero.cta.href)} className="btn">{site.hero.cta.label} <span className="arrow">→</span></a>
-        <button className="menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span /><span />
-        </button>
-      </header>
-      <div className="menu-panel" aria-hidden={!open} inert={!open}>
-        {site.nav.map((n, i) => (
-          <a key={n.href} href={link(n.href)} onClick={() => setOpen(false)}>
-            <span style={{ transitionDelay: open ? `${0.25 + i * 0.07}s` : "0s" }}>{n.label}</span>
+  function close() {
+    panel.current?.close();
+    setExpanded(false);
+    setHidden(false);
+  }
+
+  const logo = (
+    <a href={home ? "#top" : "/"} onClick={close} className={styles.brand} aria-label="Vascco home">
+      <img src="/vascco%20logo.png" alt="" width={1000} height={314} />
+    </a>
+  );
+  const profile = (
+    <a href={account.href} className={styles.profile} aria-label={account.label}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 5 0 0 1 16 0v2" />
+      </svg>
+      <span>{account.label}</span>
+    </a>
+  );
+  const links = [{label:"Home",href:home?"#top":"/"}, ...pages].map(({href,label}) => (
+    <a key={href} href={href} onClick={close} aria-current={path === (href==="#top"?"/":href.replace(/\/$/,"") || "/") ? "page" : undefined}>
+      {label}
+    </a>
+  ));
+  const explore = (
+    <div className={styles.explore} onClick={close}>
+      <div className={styles.photos}>
+        {picks.map(([title,id,file]) => (
+          <a key={id} href={(home?"":"/")+"#"+id}>
+            <img src={"/"+file} loading="lazy" alt="" />
+            <span>{title}</span>
           </a>
         ))}
       </div>
+      <div className={styles.sections}>
+        {sections.map(({label,href}) => <a key={href} href={(sample?"":"/sample")+href}>{label}</a>)}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <header className={styles.bar} data-hidden={hidden && !expanded}>
+        {logo}
+        <nav className={styles.desktop} aria-label="Main">
+          {links.slice(0,2)}
+          <div ref={group} className={styles.group}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false); }}
+            onKeyDown={e => {
+              if (e.key === "Escape") { setExpanded(false); trigger.current?.focus(); }
+            }}>
+            <button ref={trigger} aria-expanded={expanded} aria-controls="explore-links" onClick={() => setExpanded(!expanded)}>
+              Explore <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+            </button>
+            <div id="explore-links" hidden={!expanded}>{explore}</div>
+          </div>
+          {links.slice(2)}
+        </nav>
+        <div className={styles.tools}>
+          {profile}
+          <button className={styles.toggle} aria-haspopup="dialog" aria-label="Open menu" onClick={() => panel.current?.showModal()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M9 18h13" stroke="currentColor" strokeWidth="2" /></svg>
+          </button>
+        </div>
+      </header>
+      <dialog ref={panel} className={styles.drawer} aria-label="Site menu" data-lenis-prevent
+        onClick={e => { if (e.target === e.currentTarget) close(); }}>
+        <div>
+          <div className={styles.top}>{logo}<button className={styles.toggle} onClick={close} aria-label="Close menu">&times;</button></div>
+          <nav aria-label="Main">{links}</nav>
+          <h2>Explore Pondy</h2>
+          {explore}
+          {profile}
+        </div>
+      </dialog>
     </>
   );
 }

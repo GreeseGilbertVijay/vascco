@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import PortalForm from "./PortalForm";
 import Footer from "./Footer";
 import { site } from "@/content/site";
 
@@ -43,7 +44,6 @@ function Art({ tone, i }: { tone: string; i: number }) {
 
 export default function Sections() {
   const root = useRef<HTMLElement>(null);
-  const [sent, setSent] = useState(false);
 
   useGSAP(
     () => {
@@ -249,23 +249,7 @@ export default function Sections() {
               <div><dt>Office</dt><dd>{c.address}</dd></div>
             </dl>
           </div>
-          <form
-            className="enquiry"
-            data-reveal="fade"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              const body = `Name: ${f.get("name")}\nPhone: ${f.get("phone")}\n\n${f.get("message")}`;
-              window.location.href = `mailto:${c.email}?subject=${encodeURIComponent("Project enquiry")}&body=${encodeURIComponent(body)}`;
-              setSent(true);
-            }}
-          >
-            <label>Name<input name="name" required autoComplete="name" /></label>
-            <label>Phone<input name="phone" type="tel" autoComplete="tel" /></label>
-            <label>Tell us about your project<textarea name="message" rows={3} required /></label>
-            <button className="btn" type="submit">Send enquiry <span className="arrow">→</span></button>
-            {sent && <p className="sent">Your email app should open with the message ready to send.</p>}
-          </form>
+          <div data-reveal="fade"><PortalForm mode="contact" /></div>
         </div>
       </section>
 

@@ -1,0 +1,98 @@
+﻿.bar, .drawer {
+  --navy: #20245d;
+  --gold: #ffba19;
+  color: var(--navy);
+  font: 700 14px/1.4 var(--font-body), sans-serif;
+}
+.bar, .tools, .desktop, .profile, .toggle, .top, .group button, .sections {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 82px;
+  padding-inline: var(--pad);
+  justify-content: space-between;
+  background: rgb(255 255 253 / 94%);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #20245d12;
+  box-shadow: 0 6px 28px #18204509;
+  transition: transform .35s ease;
+}
+.bar[data-hidden=true]:not(:focus-within) { transform: translateY(-110%); }
+.brand img { display: block; width: clamp(124px,10.5vw,165px); height: auto; }
+.desktop { gap: clamp(2px,.55vw,14px); }
+.bar button, .drawer button { cursor: pointer; border: none; background: transparent; color: inherit; }
+.desktop > a, .group button {
+  padding: 13px clamp(10px,1.2vw,24px);
+  border-radius: 25px;
+  white-space: nowrap;
+  transition: background .18s;
+}
+.desktop > a:hover, .group button:hover, .group button[aria-expanded=true] { background: #eef0f8; }
+.desktop > a[aria-current], .drawer nav a[aria-current] { background: #fff1c9; }
+.desktop > a[aria-current]::before, .drawer nav a[aria-current]::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px;
+  background: #df9100; border-radius: 50%; vertical-align: 2px;
+}
+.profile {
+  gap: 10px; justify-content: center; border-radius: 40px; padding: 14px 22px;
+  background: var(--navy); color: white; transition: background .2s, color .2s;
+}
+.profile svg { color: var(--gold); }
+.profile:hover { background: var(--gold); color: var(--navy); }
+.profile:hover svg { color: inherit; }
+.group { position: relative; }
+.group button { gap: 7px; }
+.group button[aria-expanded=true] svg { transform: rotate(180deg); }
+.group .explore {
+  position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 0;
+  width: 480px; padding: 16px 16px 8px; border-radius: 22px;
+  background: white; box-shadow: 0 20px 55px #10173430; border: 1px solid #20245d14;
+  animation: appear .22s ease-out;
+}
+.photos { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; }
+.photos a { position: relative; border-radius: 13px; overflow: hidden; aspect-ratio: 1.08; isolation: isolate; }
+.photos img, .photos a::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.photos img { object-fit: cover; transition: transform .45s ease; }
+.photos a::after { content: ""; background: linear-gradient(transparent 20%, #09102de6); }
+.photos a:hover img { transform: scale(1.09); }
+.photos span { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: white; }
+.sections { margin-top: 7px; }
+.sections a { flex: 1; padding: 13px 0; text-align: center; border-radius: 10px; }
+.sections a:hover { background: #fff1c9; }
+.toggle { display: none; }
+:global(html):has(.drawer[open]) { overflow: hidden; }
+.drawer {
+  position: fixed; inset: 0 0 0 auto; width: min(100%,450px); max-width: 100%;
+  height: 100dvh; max-height: 100dvh; margin: 0; border: 0; background: var(--paper);
+  overscroll-behavior: contain;
+}
+.drawer[open] { animation: slide .3s ease-out; }
+.drawer::backdrop { background: #1017397a; backdrop-filter: blur(5px); }
+.drawer > div { padding: 0 6% max(24px,env(safe-area-inset-bottom)); min-height: 100%; }
+.top { justify-content: space-between; height: 80px; }
+.drawer nav { display: grid; gap: 3px; padding-block: 14px; border-block: 1px solid var(--line); }
+.drawer nav a {
+  display: flex; align-items: center; padding: 12px 14px; border-radius: 12px;
+  font: 500 clamp(20px,5.5vw,26px)/1.25 var(--font-display); letter-spacing: -.035em;
+}
+.drawer nav a::after { content: "↗"; margin-left: auto; font-size: 19px; }
+.drawer h2 { margin: 24px 0 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .15em; }
+.drawer .profile { margin-top: 20px; }
+@media (max-width: 1023px) {
+  .bar { height: 74px; }
+  .desktop, .tools span { display: none; }
+  .tools { gap: 9px; }
+  .tools .profile, .toggle { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+  .bar .toggle, .drawer .toggle { display: flex; justify-content: center; background: #eeeff5; font-size: 28px; }
+  .photos a { aspect-ratio: .94; }
+  .photos span { font-size: clamp(11px,3.1vw,14px); }
+}
+@keyframes appear { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes slide { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bar, .bar *, .drawer[open], .drawer * { animation: none; transition: none; }
+}
