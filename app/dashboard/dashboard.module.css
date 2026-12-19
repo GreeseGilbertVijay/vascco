@@ -1,3 +1,4 @@
+.fieldLabel {display:block;margin-bottom:5px;color:#52627e;font-size:13px;font-weight:700}
 .shell:global(.portal) {padding:104px clamp(12px,3vw,56px) 48px}
 .shell > section:global(.dashboard) {padding:clamp(16px,2.2vw,36px)}
 .shell h1:global(.display) {font-size:clamp(32px,3vw,44px);margin:6px 0 22px}

@@ -110,9 +110,17 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
           <span>{row.location} · <strong>{tab==="drafts"?"Draft":row.date<today?"Expired":"Upcoming"}</strong></span>
         </article>)}
         {rows.slice(0,25).map(row=><article key={String(row._id)}>
-          <div><strong>{row.name}</strong><p>{row.email}</p><p>{row.phone}</p></div>
-          <div>{row.details || row.role}</div>
-          <div><small>{row.created.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small>
+          <div>
+            {tab==="users" && <span className={s.fieldLabel}>User</span>}
+            <strong>{row.name}</strong><p>{row.email}</p><p>{row.phone}</p>
+          </div>
+          <div>
+            {tab==="users" && <span className={s.fieldLabel}>Role</span>}
+            {row.details || row.role}
+          </div>
+          <div>
+            {tab==="users" && <span className={s.fieldLabel}>Account created</span>}
+            <small>{row.created.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small>
             {row.status && <p>Support email · {row.status}</p>}
             {tab==="users" && row.role!=="superadmin" && <PortalForm mode="role" email={row.email} role={row.role==="admin"?"customer":"admin"} />}
           </div>
