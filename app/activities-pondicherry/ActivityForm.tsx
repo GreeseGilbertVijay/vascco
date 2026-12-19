@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { Captcha, getCaptcha } from "@/components/Captcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 import { directory, types, stayDirectory, type ActivityEdit } from "@/lib/activities";
-import { categories } from "@/lib/categories";
+import { type DirectorySection, sectionCategories, sectionPath } from "@/lib/categories";
 import editor from "../events-pondicherry/events.module.css";
 import s from "./style.module.css";
 
-type Props = {stay?:boolean; initial?:ActivityEdit; id?:string; rating?:number; comment?:string};
+type Props = {section?:DirectorySection; stay?:boolean; initial?:ActivityEdit; id?:string; rating?:number; comment?:string};
 
 export function PublishNotice({id,stay=false}:{id:string;stay?:boolean}) {
   const [show,setShow]=useState(false);
@@ -17,12 +17,14 @@ export function PublishNotice({id,stay=false}:{id:string;stay?:boolean}) {
       setShow(true);
     }
   },[id,stay]);
-  return show?<div role="status" className={s.success}>{stay?"Accommodation":"Activity"} created successfully!</div>:null;
+  return show?<div role="status" className={s.success}>{stay?"Listing":"Activity"} created successfully!</div>:null;
 }
 
-export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Props) {
-  const tab=stay?"accommodation":"activities";
-  const noun=stay?"accommodation":"activity";
+export default function ActivityForm({section,stay=false,initial,id,rating=0,comment}:Props) {
+  const tab=section?.slug||"activities";
+  const categories=section?sectionCategories(section):[];
+  const lodging=section?.slug==="stay";
+  const noun=lodging?"stay":section?section.title+" listing":"activity";
   const dialog=useRef<HTMLDialogElement>(null);
 
   const [stars,choose]=useState(rating);
@@ -34,6 +36,7 @@ export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Pr
     if (busy) return;
     const data=new FormData(e.currentTarget);
     if (stay) data.set("kind","accommodation");
+    if (section) data.set("section",section.slug);
     if (!id) {
       if (initial) data.set("activityId",initial.activityId);
       for (const node of Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-field]"))) {
@@ -77,7 +80,7 @@ export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Pr
       <label>{stay?"Categories":"Activity type"}
         <select name="category" defaultValue={initial?.category??(stay?"":types[0])} required>
           {stay && <option value="">Select Category</option>}
-          {stay ? categories.map(({value,label})=><option key={value} value={value}>{label}</option>)
+          {stay ? categories.map(({value,label})=><option key={value} value={value}>{lodging?(value==="Accommodation"?"ACCOMMODATION":value):label}</option>)
             : types.map(t=><option key={t}>{t}</option>)}
         </select>
       </label>
@@ -85,17 +88,12 @@ export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Pr
       <label>Company name<input name="companyName" defaultValue={initial?.companyName || (stay?initial?.title:"")} autoComplete="organization" maxLength={140} required/></label>
       {stay && <label>Email (optional)<input type="email" name="email" defaultValue={initial?.email} autoComplete="email" maxLength={254}/></label>}
       <label>Phone number<input type="tel" name="phone" defaultValue={initial?.phone} required maxLength={24}/></label>
-      {stay && <>
-        <label>Starting rate per night (INR, optional)<input name="nightlyRate" type="number" min={1} max={10000000} defaultValue={initial?.nightlyRate??""}/></label>
-        <label>Amenities (comma separated)<input name="amenities" placeholder="Wi-Fi, pool, breakfast" maxLength={1000} defaultValue={initial?.amenities}/></label>
-        <label className={editor.wide}><span><input type="checkbox" name="verified" defaultChecked={initial?.verified} style={{width:"auto"}}/> Vascco verified</span></label>
-      </>}
       <div className={editor.wide}>JPG, PNG or WebP · 4 MB combined{initial && ". Leave files blank to keep current images."}</div>
       <label>Card image<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required={!initial}/></label>
       <label>Banner image (optional)<input type="file" name="banner" accept="image/jpeg,image/png,image/webp"/></label>
       {initial?.hasBanner && <label className={editor.wide}><span><input style={{width:"auto"}} type="checkbox" name="removeBanner"/> Remove current banner</span></label>}
       <RichField name="address" label="Address" initial={initial} limit={500}/>
-      <RichField name="hours" label={stay?"Check-in and check-out":"Opening hours"} initial={initial} limit={500}/>
+      <RichField name="hours" label={lodging?"Check-in and check-out":"Opening hours"} initial={initial} limit={500}/>
       <label className={editor.wide}>Map location (optional)<input name="mapLocation" defaultValue={initial?.mapLocation} maxLength={500} placeholder="Place name, address or coordinates. Defaults to the address above."/></label>
       <label className={editor.wide}>Website links (one HTTPS URL per line)<textarea name="links" defaultValue={initial?.links.join("\n")} placeholder="https://"/></label>
       <RichField name="about" label="Detailed information" initial={initial} limit={6000}/>
@@ -110,7 +108,7 @@ export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Pr
       <h2>{action}</h2>{form}
     </dialog>
   </> : <div className={editor.editor}>
-    {initial?<a href={"?tab="+tab}>Cancel editing</a>:<a href={stay?stayDirectory:directory}>View {tab} ↗</a>}
+    {initial?<a href={"?tab="+tab}>Cancel editing</a>:<a href={section?sectionPath(section):directory}>View {lodging?"stays":section?.title||tab} ↗</a>}
     <h2>{initial?"Edit":"Create"} {noun}</h2>{form}
   </div>;
 }
@@ -140,7 +138,7 @@ function RichField({name,label,initial,limit}:{
   </div>;
 }
 
-export function DeleteActivity({activityId,title,stay=false}:{stay?:boolean;activityId:string;title:string}) {
+export function DeleteActivity({activityId,title,stay=false,section}:{section?:DirectorySection;stay?:boolean;activityId:string;title:string}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   return <div><button type="button" className={s.deleteButton} disabled={busy} onClick={async()=>{
@@ -153,7 +151,7 @@ export function DeleteActivity({activityId,title,stay=false}:{stay?:boolean;acti
       if (stay) data.set("kind","accommodation");
       if (recaptchaEnabled) data.set("captcha",await getCaptcha("publish_activity"));
       const res=await fetch("/api/activities",{method:"POST",body:data});
-      if (res.ok) window.location.assign("/dashboard?tab="+(stay?"accommodation":"activities")+"&deleted=1");
+      if (res.ok) window.location.assign("/dashboard?tab="+(section?.slug||"activities")+"&deleted=1");
       else setError((await res.json()).message);
     } catch {setError("Could not delete. Check your connection and retry.");}
     finally {setBusy(false);}

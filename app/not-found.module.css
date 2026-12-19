@@ -1,0 +1,35 @@
+.page {
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:120px var(--pad) 56px;
+  background:linear-gradient(#e2f1fc,var(--paper) 80%);
+  text-align:center;
+  color:#20245d;
+}
+.art {
+  display:flex;
+  align-items:center;
+  font:700 clamp(104px,21vw,254px)/1 var(--font-display);
+}
+.art svg {width:.8em}
+.hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.page h1 {font-size:clamp(36px,5vw,66px);margin:20px 0 14px}
+.page p {color:#4d5770;max-width:44ch}
+.home {
+  display:inline-flex;
+  align-items:center;
+  gap:18px;
+  margin:28px 0;
+  background:#20245d;
+  color:white;
+  padding:13px 26px;
+  font-weight:700;
+  border-radius:40px;
+}
+.home:hover {background:#14708a}
+.page nav {display:flex;flex-wrap:wrap;justify-content:center;gap:24px;font-size:15px;font-weight:600}
+.page nav a {text-decoration:underline;text-underline-offset:5px}
+.page nav a:hover {color:#14708a}

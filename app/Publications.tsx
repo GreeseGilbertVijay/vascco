@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./publications.module.css";
 
 import { getEditions, getMagazines } from "@/lib/publications";
@@ -37,7 +38,7 @@ export default async function Publications() {
       </header>
       <div className={styles.grid}>
         {latest.map(({ title, date, image, href }) => (
-          <a key={href} href={href}>
+          <Link key={href} href={href}>
             <div className={styles.art}>
               <img loading="lazy" src={image} alt="" />
             </div>
@@ -48,7 +49,7 @@ export default async function Publications() {
               </div>
               <span aria-hidden="true">↗</span>
             </div>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

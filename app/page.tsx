@@ -6,6 +6,7 @@ import Preloader from "@/components/Preloader";
 import Footer from "@/components/Footer";
 import Opening from "./about/Opening";
 import Publications from "./Publications";
+import Clients from "@/components/Clients";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function Home() {
       <Picks id="wine-and-dine" />
       <Picks id="activities" />
       <Publications />
+      <Clients />
       <Footer />
     </>
   );

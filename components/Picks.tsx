@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "./Picks.module.css";
 
@@ -30,8 +31,8 @@ const sections = {
     title: <>Things to <em>do</em></>,
     description: "Explore the sounds of Auroville, ride a horse, go scuba diving or try jet skiing.",
     venues: [
-      ["Svaram Sound Experience", "/activity-1.webp", "Auroville"],
-      ["Red Earth Riding School", "/activity-2.webp", "Auroville"],
+      ["Svaram Sound Experience", "/activity-1.webp"],
+      ["Red Earth Riding School", "/activity-2.webp"],
       ["Urban Nomad Adventure", "/activity-3.webp"],
       ["Sandunes Paradise Beach", "/activity-4.webp"],
     ],
@@ -46,19 +47,17 @@ export default function Picks({ id }: { id: keyof typeof sections }) {
         <span>Vascco’s picks</span>
         <h2 className="display" id={id + "-title"}>{title}</h2>
         <p>{description}</p>
-        {id==="stays" && <a className="btn" href="/accommodation-pondicherry">Browse accommodation</a>}
-        {id==="activities" && <a className="btn" href="/activities-pondicherry">See all activities</a>}
+        {id==="stays" && <Link className="btn" href="/stay-pondicherry">Browse stays</Link>}
+        {id==="activities" && <Link className="btn" href="/activities-pondicherry">See all activities</Link>}
       </header>
       <div className={styles.grid}>
-        {venues.map(([name, photo, town = "Puducherry"]) => (
-          <a key={photo} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ", " + town)}`}
-            aria-label={`View ${name} on Google Maps`}>
+        {venues.map(([name, photo]) => (
+          <article key={photo}>
             <div className={styles.photo}>
               <Image src={photo} alt="" fill sizes="(max-width: 560px) 92vw, (max-width: 1000px) 45vw, (max-width: 1720px) 22vw, 380px" />
             </div>
             <h3 className="display">{name}</h3>
-            <span>View on map ↗</span>
-          </a>
+          </article>
         ))}
       </div>
     </section>

@@ -1,9 +1,9 @@
-﻿import Image from "next/image";
+﻿import Link from "next/link";
+import Image from "next/image";
 import styles from "./ExplorePondy.module.css";
 
 const guides = [
   ["events", "Events", "Start with a sunset set by the sea or an evening of live music. Check the venue’s programme for timings and entry details."],
-  ["stay", "Accommodation", "Choose a courtyard stay in White Town for café walks, or a room facing the sea for sunrise from your balcony."],
   ["wine", "Wine & Dine", "Try a French bakery at breakfast, a Tamil thali at lunch and a slow seafood dinner on a shaded terrace."],
   ["places", "Places to Visit", "Walk along Rue Romain Rolland for a closer look at the French Quarter’s verandas, then head east to the promenade."],
   ["tours", "Tour Packages", "For a two-day trip, pair a guided heritage walk and a food tour on day one with a beach morning and a visit to Auroville on day two."],
@@ -29,16 +29,15 @@ export default function ExplorePondy() {
         {guides.map(([photo, title, guide], index) => (
           <details key={photo} className={styles.card}>
             <summary>
-              <Image src={`/${photo}.jpg`} alt="" fill sizes={`(max-width: 690px) 94vw, (max-width: 1050px) 46vw, ${index === 0 || index === 5 ? "43vw" : "24vw"}`} />
+              <Image src={`/${photo}.jpg`} alt="" fill sizes={`(max-width: 690px) 94vw, (max-width: 1050px) 46vw, ${index === 0 || index >= 3 ? "43vw" : "24vw"}`} />
               <span className={styles.number} aria-hidden="true">0{index + 1}</span>
               <span className={styles.title}>{title}</span>
               <span className={styles.toggle} aria-hidden="true" />
             </summary>
             <div className={styles.guide}>
               <p>{guide}</p>
-              {photo === "stay" && <a href="/accommodation-pondicherry">Browse accommodation</a>}
               {photo === "wine" && <a href="#wine-and-dine">See dining picks ↓</a>}
-              {photo === "activities" && <a href="/activities-pondicherry">See all activities ↓</a>}
+              {photo === "activities" && <Link href="/activities-pondicherry">See all activities ↓</Link>}
               {photo === "places" && <small>
                 <a href="https://commons.wikimedia.org/wiki/File:French_Quarter,_Pondicherry_(12)_(37255940210).jpg">Photo by Richard Mortel</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · cropped
               </small>}

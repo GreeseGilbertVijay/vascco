@@ -34,9 +34,10 @@ export default function Opening({ withPreloader = false }: { withPreloader?: boo
     let coast: ReturnType<typeof import("./coast").createCoast> | undefined;
     let target = 0, position = 0, previous = 0, time = 0;
     function paint() {
+      if (disposed || !bar.current) return;
       const chapter = Math.round(position);
       setIndex(chapter);
-      bar.current!.style.transform = `scaleX(${position / last})`;
+      bar.current.style.transform = `scaleX(${position / last})`;
       coast?.draw(reduced.matches ? chapter : position, time);
     }
     function tick(now: number) {

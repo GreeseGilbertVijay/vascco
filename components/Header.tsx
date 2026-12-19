@@ -1,12 +1,13 @@
 ﻿"use client";
 
+import { directorySections, sectionPath } from "@/lib/categories";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import styles from "./Header.module.css";
 
 const picks = [
-  ["Accommodation", "stays", "stay-1.jpg"],
   ["Wine & Dine", "wine-and-dine", "dining-1.webp"],
   ["Activities", "activities", "activity-1.webp"],
 ];
@@ -63,28 +64,28 @@ export default function Header({ home = true, sample = false }: { home?: boolean
   }
 
   const logo = (
-    <a href={home ? "#top" : "/"} onClick={close} className={styles.brand} aria-label="Vascco home">
+    <Link href={home ? "#top" : "/"} onClick={close} className={styles.brand} aria-label="Vascco home">
       <img src="/vascco%20logo.png" alt="" width={1000} height={314} />
-    </a>
+    </Link>
   );
   const profile = (
-    <a href={account.href} className={styles.profile} aria-label={account.label}>
+    <Link href={account.href} className={styles.profile} aria-label={account.label}>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 5 0 0 1 16 0v2" />
       </svg>
       <span>{account.label}</span>
-    </a>
+    </Link>
   );
   const links = [{label:"Home",href:home?"#top":"/"}, ...pages].map(({href,label}) => (
-    <a key={href} href={href} onClick={close} aria-current={path === (href==="#top"?"/":href.replace(/\/$/,"") || "/") ? "page" : undefined}>
+    <Link key={href} href={href} onClick={close} aria-current={path === (href==="#top"?"/":href.replace(/\/$/,"") || "/") ? "page" : undefined}>
       {label}
-    </a>
+    </Link>
   ));
   const mediaLinks = publications.map(({href,label}) => (
-    <a key={href} href={href} onClick={close}
+    <Link key={href} href={href} onClick={close}
       aria-current={path.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" : undefined}>
       {label === "Vascco Magazines" ? "Magazines" : label}
-    </a>
+    </Link>
   ));
 
   function dropdown(id: string, label: string, children: React.ReactNode) {
@@ -106,18 +107,23 @@ export default function Header({ home = true, sample = false }: { home?: boolean
     );
   }
 
+  const directoryLinks=directorySections.map(section=>(
+    <Link key={section.slug} href={sectionPath(section)} onClick={close}
+      aria-current={path===sectionPath(section)?"page":undefined}>{section.title}</Link>
+  ));
+
   const explore = (
     <div className={styles.explore} onClick={close}>
       <div className={styles.photos}>
         {picks.map(([title,id,file]) => (
-          <a key={id} href={id==="stays"?"/accommodation-pondicherry":id==="activities"?"/activities-pondicherry":(home?"":"/")+"#"+id}>
+          <Link key={id} href={id==="activities"?"/activities-pondicherry":(home?"":"/")+"#"+id}>
             <img src={"/"+file} loading="lazy" alt="" />
             <span>{title}</span>
-          </a>
+          </Link>
         ))}
       </div>
       <div className={styles.sections}>
-        {sections.map(({label,href}) => <a key={href} href={(sample?"":"/sample")+href}>{label}</a>)}
+        {sections.map(({label,href}) => <Link key={href} href={(sample?"":"/sample")+href}>{label}</Link>)}
       </div>
     </div>
   );
@@ -129,6 +135,7 @@ export default function Header({ home = true, sample = false }: { home?: boolean
         <nav ref={desktopNav} className={styles.desktop} aria-label="Main">
           {links.slice(0,2)}
           {dropdown("explore-links", "Explore", explore)}
+          {dropdown("directory-links", "Accommodation", <div className={styles.media}>{directoryLinks}</div>)}
           {links.slice(2, 3)}
           {dropdown("publication-links", mediaLabel, <div className={styles.media}>{mediaLinks}</div>)}
           {links.slice(3)}
@@ -145,7 +152,9 @@ export default function Header({ home = true, sample = false }: { home?: boolean
         <div>
           <div className={styles.top}>{logo}<button className={styles.toggle} onClick={close} aria-label="Close menu">&times;</button></div>
           <nav aria-label="Main">
-            {links.slice(0, 3)}
+            {links.slice(0, 2)}
+            <details><summary>Directory</summary>{directoryLinks}</details>
+            {links.slice(2, 3)}
             <details>
               <summary>{mediaLabel}</summary>
               {mediaLinks}

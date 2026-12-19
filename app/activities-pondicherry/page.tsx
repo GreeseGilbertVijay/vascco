@@ -1,4 +1,5 @@
-﻿import { database } from "@/lib/portal";
+﻿import Link from "next/link";
+import { database } from "@/lib/portal";
 import { directory, types } from "@/lib/activities";
 import s from "./style.module.css";
 
@@ -27,7 +28,7 @@ export default async function Activities() {
         <div className={s.grid}>{rows?.map(item=>{
           const id=String(item._id), score=data?.scores.get(id);
           return <article key={id}>
-            <a href={directory+"/"+id}><img src={"/api/activities/"+id+"?v="+(item.imageVersion||0)} alt="" loading="lazy"/><h3>{item.title}</h3></a>
+            <Link href={directory+"/"+id}><img src={"/api/activities/"+id+"?v="+(item.imageVersion||0)} alt="" loading="lazy"/><h3>{item.title}</h3></Link>
             <div className={s.byline}>{item.companyName && <span>{item.companyName}</span>}
             <strong>{score?"★ "+score.avg.toFixed(1)+" ("+score.count+")":"No ratings yet"}</strong></div>
             <a className={s.contactLine} href={"tel:"+item.phone}>
@@ -44,7 +45,7 @@ export default async function Activities() {
               {item.address}
             </p>
             <p className={s.preview}>{item.about}</p>
-            <a className={s.more} href={directory+"/"+id}>View details ↗</a>
+            <Link className={s.more} href={directory+"/"+id}>View details ↗</Link>
           </article>;
         })}</div>
       </section>;

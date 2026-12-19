@@ -1,8 +1,10 @@
+import { stayDirectory } from "./activities";
+
 type Category = string | [string, Category[]];
 
 const tree: Category[] = [
   ["Accommodation", [
-    "Beach Resort", "Budget Hotel", "Guest House", "Heritage Hotel", "Hostel/PG", "Luxury Hotel"
+    "Luxury Hotel", "Heritage Hotel", "Budget Hotel", "Beach Resort", "Guest House", "Hostel/PG"
   ]],
   "Beach",
   "Clinical Laboratory",
@@ -43,8 +45,26 @@ function flatten(nodes:Category[], parents:string[]=[]):Option[] {
 }
 
 export const categories=flatten(tree);
-export const categoryNames=categories.map(option=>option.value);
+
 
 export function matchingCategories(name:string) {
   return categories.filter(c=>c.value===name || c.parents.includes(name)).map(c=>c.value);
+}
+
+export const directorySections = [
+  {slug:"stay", title:"Stay", roots:["Accommodation"]},
+  {slug:"wine-and-dine", title:"Wine & Dine", roots:["Wine & Dine"]},
+  {slug:"health-and-beauty", title:"Health & Beauty", roots:["Health & Beauty","Clinical Laboratory"]},
+  {slug:"shopping", title:"Shopping", roots:["Shopping","Toy"]},
+  {slug:"essential-service", title:"Essential Service", roots:["Tour And Travel"]},
+  {slug:"others", title:"Others", roots:["Beach","Other","Places to Visit"]}
+];
+export type DirectorySection=typeof directorySections[number];
+
+export function sectionPath(section:DirectorySection) {
+  return section.slug==="stay"?stayDirectory:"/directory/"+section.slug;
+}
+
+export function sectionCategories(section:DirectorySection) {
+  return categories.filter(c=>section.roots.includes(c.parents[0]||c.value));
 }

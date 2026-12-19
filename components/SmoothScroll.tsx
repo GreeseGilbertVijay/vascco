@@ -29,7 +29,7 @@ export default function SmoothScroll() {
       const target = document.querySelector(a.getAttribute("href")!);
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: -70, duration: 1.6 });
+      lenis.scrollTo(target as HTMLElement, { offset: -70, duration: 0.5 });
     };
     document.addEventListener("click", onClick);
 

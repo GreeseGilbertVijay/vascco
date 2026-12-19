@@ -1,4 +1,5 @@
-﻿import { database } from "@/lib/portal";
+﻿import Link from "next/link";
+import { database } from "@/lib/portal";
 import { categories, eventWindow, eventDate, eventsPath, imagePath } from "@/lib/events";
 import type { EventInfo } from "@/lib/events";
 import type { Filter } from "mongodb";
@@ -67,7 +68,7 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
     </div>}
     <div className={s.grid}>
       {rows.slice(0,12).map(item=><article key={String(item._id)}>
-        <a href={eventsPath+"/"+item._id}>
+        <Link href={eventsPath+"/"+item._id}>
           <img src={imagePath(item.images[0])} alt="" loading="lazy"/>
           <div>
             {past && <strong className={s.expired}>Expired</strong>}
@@ -76,7 +77,7 @@ export default async function Events({searchParams}:{searchParams:Promise<Record
             <time>{eventDate(item.date,item.time)}</time>
             <span className={s.button}>{past?"View event":"Attend"} ↗</span>
           </div>
-        </a>
+        </Link>
       </article>)}
     </div>
     <nav className={s.nav}>{page>1&&<a href={url(page-1)}>← Previous</a>}{rows.length>12&&<a href={url(page+1)}>Next →</a>}</nav>

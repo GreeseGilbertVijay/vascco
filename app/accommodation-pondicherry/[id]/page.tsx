@@ -1,5 +1,6 @@
-import ListingDetail from "../../activities-pondicherry/ListingDetail";
+import { redirect } from "next/navigation";
+import { stayDirectory } from "@/lib/activities";
 
-export default function AccommodationDetail({params}:{params:Promise<{id:string}>}) {
-  return <ListingDetail stay params={params}/>;
+export default async function LegacyDetail({params}:{params:Promise<{id:string}>}) {
+  redirect(stayDirectory+"/"+encodeURIComponent((await params).id));
 }

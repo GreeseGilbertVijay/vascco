@@ -2,7 +2,7 @@ import type { ObjectId, Binary } from "mongodb";
 
 export const types = ["Water Sports","Land Sports","Relax Session","Learning Session"];
 export const directory = "/activities-pondicherry";
-export const stayDirectory="/accommodation-pondicherry";
+export const stayDirectory="/stay-pondicherry";
 export type Activity = {
   email?:string; nightlyRate?:number|null; amenities?:string; verified?:boolean;
   companyName?:string; addressHtml?:string; hoursHtml?:string; imageVersion?:number;

@@ -6,6 +6,7 @@ import PortalForm from "@/components/PortalForm";
 import Header from "@/components/Header";
 import PublicationForm from "./PublicationForm";
 import { ObjectId } from "mongodb";
+import { directorySections, sectionCategories } from "@/lib/categories";
 import { directory, stayDirectory } from "@/lib/activities";
 import ActivityForm, { DeleteActivity } from "../activities-pondicherry/ActivityForm";
 import EventForm from "./EventForm";
@@ -16,10 +17,12 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
   if (!user || !["admin","superadmin"].includes(user.role)) redirect("/account");
   const root = user.role==="superadmin";
   const query = await searchParams;
-  const tab = query.tab==="accommodation" || query.tab==="activities" || query.tab==="publications" || query.tab==="events" || query.tab==="drafts" ? query.tab : root && query.tab==="users" ? "users" : query.tab==="contact" ? "contact" : "download";
-  const stay=tab==="accommodation";
+  const section=directorySections.find(item=>item.slug===(query.tab==="accommodation"?"stay":query.tab));
+  const tab = section?section.slug:query.tab==="activities" || query.tab==="publications" || query.tab==="events" || query.tab==="drafts" ? query.tab : root && query.tab==="users" ? "users" : query.tab==="contact" ? "contact" : "download";
+  const stay=!!section;
+  const scope=section?{category:{$in:sectionCategories(section).map(c=>c.value)}}:{};
   const listingTab=stay || tab==="activities";
-  const noun=stay?"Accommodation":"Activity";
+  const noun=section?.title||"Activity";
   const eventTab = tab==="events" || tab==="drafts";
   const {today,oldestPublic} = eventWindow();
   const page = Math.min(100000,Math.max(1,parseInt(query.page || "1",10)||1));
@@ -29,12 +32,11 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
   const rows = listingTab || eventTab || tab==="publications" ? [] : await list.sort({created:-1}).skip((page-1)*25).limit(26).toArray();
   const eventRows = eventTab ? await events.find({date:tab==="drafts"?{$lt:oldestPublic}:{$gte:oldestPublic}})
     .sort({date:-1,time:-1,_id:-1}).skip((page-1)*25).limit(26).toArray() : [];
-  const activityRows=listingTab ? await listings.find({},{projection:{title:1,category:1,companyName:1}})
+  const activityRows=listingTab ? await listings.find(scope,{projection:{title:1,category:1,companyName:1}})
     .sort({created:-1,_id:-1}).skip((page-1)*25).limit(26).toArray() : [];
   const selected=listingTab && query.edit && ObjectId.isValid(query.edit)
-    ? await listings.findOne({_id:new ObjectId(query.edit)},{projection:{image:0,banner:0,created:0}}) : null;
+    ? await listings.findOne({...scope,_id:new ObjectId(query.edit)},{projection:{image:0,banner:0,created:0}}) : null;
   const initial=selected ? {
-    nightlyRate:selected.nightlyRate, amenities:selected.amenities,verified:selected.verified,
     activityId:String(selected._id), title:selected.title, category:selected.category, companyName:selected.companyName,
     email:selected.email, phone:selected.phone, links:selected.links, mapLocation:selected.mapLocation, hasBanner:selected.hasBanner,
     address:selected.address, addressHtml:selected.addressHtml, hours:selected.hours, hoursHtml:selected.hoursHtml,
@@ -57,7 +59,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
         <aside className={s.sidebar}>
         <nav aria-label="Dashboard sections">
           <a aria-current={tab==="publications"} href="?tab=publications">Publications &amp; Media</a>
-          <a aria-current={stay} href="?tab=accommodation">Accommodation</a>
+          {directorySections.map(item=><a key={item.slug} aria-current={tab===item.slug} href={"?tab="+item.slug}>{item.title}</a>)}
           <a aria-current={tab==="activities"} href="?tab=activities">Activities</a>
           <a aria-current={tab==="events"} href="?tab=events">Events</a>
           <a aria-current={tab==="drafts"} href="?tab=drafts">Event drafts</a>
@@ -67,11 +69,11 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
         </nav>
         {listingTab && <>
           <div className={s.listTitle}>
-            <h2>Published {tab}</h2>
+            <h2>Published {tab==="stay"?"stays":section?.title||tab}</h2>
             <a href={"?tab="+tab+"#editor"}>+ New</a>
           </div>
           <div className={s.entries} data-lenis-prevent="">
-          {!activityRows.length && <p>No {tab} yet.</p>}
+          {!activityRows.length && <p>No listings yet.</p>}
           {activityRows.slice(0,25).map(row=>{
             const id=String(row._id);
             return <article key={id} data-selected={id===initial?.activityId}>
@@ -80,7 +82,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
               <div className={s.actions}>
                 <a href={(stay?stayDirectory:directory)+"/"+id}>View</a>
                 <a href={"?tab="+tab+"&page="+page+"&edit="+id+"#editor"}>Edit</a>
-                <DeleteActivity stay={stay} activityId={id} title={row.title}/>
+                <DeleteActivity section={section} stay={stay} activityId={id} title={row.title}/>
               </div>
             </article>;
           })}
@@ -96,21 +98,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{ta
         {listingTab && <>
           {query.edit && !initial && <p role="alert">{noun} unavailable.</p>}
           {(query.updated || query.deleted) && <p role="status">{noun} {query.updated?"updated":"deleted"} successfully!</p>}
-          <ActivityForm stay={stay} key={initial?.activityId||"create"} initial={initial}/>
-          <h2>Published {tab}</h2>
-          {!activityRows.length && <p>No {tab} yet.</p>}
-          {activityRows.slice(0,25).map(row=>{
-            const id=String(row._id);
-            return <article key={id}>
-              <div><strong>{row.title}</strong><p>{row.companyName}</p></div>
-              <span>{row.category}</span>
-              <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
-                <a href={(stay?stayDirectory:directory)+"/"+id}>View</a>
-                <a href={"?tab="+tab+"&page="+page+"&edit="+id}>Edit</a>
-                <DeleteActivity stay={stay} activityId={id} title={row.title}/>
-              </div>
-            </article>;
-          })}
+          <ActivityForm section={section} stay={stay} key={initial?.activityId||"create"} initial={initial}/>
         </>}
         {!count && !listingTab && tab!=="publications" && <p>No entries yet.</p>}
         {eventRows.slice(0,25).map(row=><article key={String(row._id)}>

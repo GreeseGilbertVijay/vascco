@@ -46,7 +46,8 @@
   color: white;
   background: #132f38;
 }
-.card:first-child, .card:last-child { grid-column: span 6; }
+.card:first-child { grid-column: span 6; }
+.card:nth-last-child(-n+2) { grid-column: span 7; }
 .card summary {
   cursor: pointer;
   position: absolute;
@@ -117,6 +118,7 @@
 @media (max-width: 1050px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid .card { grid-column: auto; }
+  .grid .card:last-child { grid-column: 1/-1; }
   .grid .card .title { font-size: 28px; }
 }
 @media (max-width: 800px) {

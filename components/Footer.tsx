@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -29,7 +30,7 @@ export default function Footer({ sample = false }: { sample?: boolean }) {
       </a>
       <div className="footer-top">
         <span>{site.footer.line}</span>
-        <nav aria-label="Footer">{site.nav.map((n) => <a key={n.href} href={!sample && n.href.startsWith("#") ? "/sample" + n.href : n.href}>{n.label}</a>)}</nav>
+        <nav aria-label="Footer">{site.nav.map((n) => <Link key={n.href} href={!sample && n.href.startsWith("#") ? "/sample" + n.href : n.href}>{n.label}</Link>)}</nav>
         <SocialLinks />
       </div>
       <div className="giant" aria-label="Vascco">

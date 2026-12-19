@@ -4,7 +4,7 @@ import sharp from "sharp";
 import sanitize from "sanitize-html";
 import { current, database } from "@/lib/portal";
 import { types as activityTypes, directory as activityDirectory, stayDirectory } from "@/lib/activities";
-import { categoryNames } from "@/lib/categories";
+import { directorySections, sectionCategories } from "@/lib/categories";
 import { verifyCaptcha } from "@/lib/recaptcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
@@ -40,7 +40,8 @@ export async function POST(req:NextRequest) {
       return fail("Verification failed. Please retry.",403);
     const stay=field("kind")==="accommodation";
     const directory=stay?stayDirectory:activityDirectory;
-    const types=stay?categoryNames:activityTypes;
+    const section=directorySections.find(item=>item.slug===(field("section")||"stay"));
+    const types=stay?(section?sectionCategories(section).map(c=>c.value):[]):activityTypes;
     const db=await database();
     const activities=stay?db.stays:db.activities;
     const reviews=stay?db.stayReviews:db.reviews;
@@ -92,12 +93,7 @@ export async function POST(req:NextRequest) {
       if (card instanceof File && card.size) image=await readImage(card);
       if (cover && typeof cover!=="string" && cover.size) banner=await readImage(cover);
     } catch { return fail("Choose valid JPG, PNG or WebP images up to 4 MB combined."); }
-    const nightlyRate=field("nightlyRate")?Number(field("nightlyRate")):null;
-    const amenities=field("amenities");
-    if (stay && (amenities.length>1000 || (nightlyRate!==null &&
-      (!Number.isSafeInteger(nightlyRate)||nightlyRate<1||nightlyRate>10000000))))
-      return fail("Check the nightly rate and amenities.");
-    const fields={...(stay && {email,nightlyRate,amenities,verified:field("verified")==="on"}),title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
+    const fields={...(stay && {email}),title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
       ...(banner && {banner,hasBanner:true})};
     if (target) {
       const remove=!banner && field("removeBanner")==="on";
