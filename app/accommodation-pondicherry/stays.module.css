@@ -9,7 +9,7 @@
 .hero p {color:white;max-width:560px;font-size:clamp(16px,1.4vw,20px)}
 .search {
   position:relative;display:grid;align-items:center;grid-template-columns:1.5fr 1fr 1fr auto;
-  margin:-50px 4% 44px;padding:21px 24px;gap:20px;
+  margin:-50px 4% 32px;padding:21px 24px;gap:20px;
   background:white;border:1px solid #e3e7ef;border-radius:18px;box-shadow:0 14px 32px #15274810;
 }
 .search label {display:grid;gap:5px;font-weight:700;font-size:14px;min-width:0}
@@ -34,9 +34,7 @@
 .meta:empty,.pages:empty {display:none}
 .cards footer {border-top:1px solid #e4e8ef;margin-top:auto;padding-top:14px;font-size:14px}
 .cards footer a {font-weight:700;margin-left:auto}
-.pages,.picks {margin-top:36px}
-.picks img {border-radius:16px;margin-bottom:14px}
-.picks span {display:block;margin-top:8px;font-size:14px;color:#216756}
+.pages {margin-top:36px}
 @media(max-width:960px){
   .cards,.search {grid-template-columns:repeat(2,minmax(0,1fr))}
   .search label + label {border:0;padding:0}
@@ -51,3 +49,15 @@
   .search label:first-child,.search button {grid-column:1/-1}
   .search select,.search input {border-bottom:1px solid #dde1ea}
 }
+
+.guide {margin-top:32px}
+.guide h2 {text-wrap:balance;font-size:clamp(24px,2.4vw,34px);margin-bottom:10px}
+.guideCards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.guideCards > div {padding:20px;border:1px solid #dce3ed;border-radius:16px;background:white}
+.guideCards > div p {font-size:15px;line-height:1.6}
+@media(max-width:960px){.guideCards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.guideCards {grid-template-columns:1fr;gap:12px}}
+.guide h3 {margin:0 0 8px;font:600 20px/1.25 var(--font-display);letter-spacing:-.025em}
+.guide p {font-size:clamp(16px,1.3vw,18px);line-height:1.75}
+.guide a {color:#145d95;text-decoration:underline;text-underline-offset:4px}
+.guide > p:last-child {margin-top:32px;padding-top:24px;border-top:1px solid #dde1ea;font-weight:600;color:#19234a}

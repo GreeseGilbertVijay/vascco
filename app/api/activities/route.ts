@@ -3,7 +3,8 @@ import { Binary, ObjectId } from "mongodb";
 import sharp from "sharp";
 import sanitize from "sanitize-html";
 import { current, database } from "@/lib/portal";
-import { types as activityTypes, directory as activityDirectory, stayDirectory, stayTypes } from "@/lib/activities";
+import { types as activityTypes, directory as activityDirectory, stayDirectory } from "@/lib/activities";
+import { categoryNames } from "@/lib/categories";
 import { verifyCaptcha } from "@/lib/recaptcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
@@ -39,7 +40,7 @@ export async function POST(req:NextRequest) {
       return fail("Verification failed. Please retry.",403);
     const stay=field("kind")==="accommodation";
     const directory=stay?stayDirectory:activityDirectory;
-    const types=stay?stayTypes:activityTypes;
+    const types=stay?categoryNames:activityTypes;
     const db=await database();
     const activities=stay?db.stays:db.activities;
     const reviews=stay?db.stayReviews:db.reviews;
@@ -63,9 +64,12 @@ export async function POST(req:NextRequest) {
       await reviews.deleteMany({activity});
       return NextResponse.json({deleted:true});
     }
-    const title=field("title"), category=field("category"), address=field("address");
     const companyName=field("companyName");
-    if ((!stay&&!companyName)||companyName.length>140) return fail("Enter a company name of up to 140 characters.");
+    const title=stay?companyName:field("title"), category=field("category"), address=field("address");
+    if (!companyName||companyName.length>140) return fail("Enter a company name of up to 140 characters.");
+    const email=field("email");
+    if (stay && email && (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
+      return fail("Enter a valid email address.");
     const phone=field("phone"), hours=field("hours"), about=field("about");
     const mapLocation=field("mapLocation");
     if (mapLocation.length>500) return fail("Shorten the map location.");
@@ -93,7 +97,7 @@ export async function POST(req:NextRequest) {
     if (stay && (amenities.length>1000 || (nightlyRate!==null &&
       (!Number.isSafeInteger(nightlyRate)||nightlyRate<1||nightlyRate>10000000))))
       return fail("Check the nightly rate and amenities.");
-    const fields={...(stay && {nightlyRate,amenities,verified:field("verified")==="on"}),title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
+    const fields={...(stay && {email,nightlyRate,amenities,verified:field("verified")==="on"}),title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
       ...(banner && {banner,hasBanner:true})};
     if (target) {
       const remove=!banner && field("removeBanner")==="on";

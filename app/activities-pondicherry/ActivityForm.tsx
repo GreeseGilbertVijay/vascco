@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Captcha, getCaptcha } from "@/components/Captcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
-import { directory, types, stayDirectory, stayTypes, type ActivityEdit } from "@/lib/activities";
+import { directory, types, stayDirectory, type ActivityEdit } from "@/lib/activities";
+import { categories } from "@/lib/categories";
 import editor from "../events-pondicherry/events.module.css";
 import s from "./style.module.css";
 
@@ -73,9 +74,16 @@ export default function ActivityForm({stay=false,initial,id,rating=0,comment}:Pr
       </fieldset>
       <label>Your review<textarea name="comment" defaultValue={comment} rows={5} maxLength={2000} required/></label>
     </> : <>
-      <label>{stay?"Property":"Activity"} type<select name="category" defaultValue={initial?.category} required>{(stay?stayTypes:types).map(t=><option key={t}>{t}</option>)}</select></label>
-      <label>{stay?"Property name":"Title"}<input name="title" defaultValue={initial?.title} maxLength={140} required/></label>
-      <label>Company name{stay?" (optional)":""}<input name="companyName" defaultValue={initial?.companyName} autoComplete="organization" maxLength={140} required={!stay}/></label>
+      <label>{stay?"Categories":"Activity type"}
+        <select name="category" defaultValue={initial?.category??(stay?"":types[0])} required>
+          {stay && <option value="">Select Category</option>}
+          {stay ? categories.map(({value,label})=><option key={value} value={value}>{label}</option>)
+            : types.map(t=><option key={t}>{t}</option>)}
+        </select>
+      </label>
+      {!stay && <label>Title<input name="title" defaultValue={initial?.title} maxLength={140} required/></label>}
+      <label>Company name<input name="companyName" defaultValue={initial?.companyName || (stay?initial?.title:"")} autoComplete="organization" maxLength={140} required/></label>
+      {stay && <label>Email (optional)<input type="email" name="email" defaultValue={initial?.email} autoComplete="email" maxLength={254}/></label>}
       <label>Phone number<input type="tel" name="phone" defaultValue={initial?.phone} required maxLength={24}/></label>
       {stay && <>
         <label>Starting rate per night (INR, optional)<input name="nightlyRate" type="number" min={1} max={10000000} defaultValue={initial?.nightlyRate??""}/></label>

@@ -1,5 +1,5 @@
-import { stays as picks } from "@/components/Picks";
-import { stayDirectory, stayTypes } from "@/lib/activities";
+import { stayDirectory } from "@/lib/activities";
+import { categories, categoryNames, matchingCategories } from "@/lib/categories";
 import { database } from "@/lib/portal";
 import s from "./stays.module.css";
 
@@ -9,7 +9,7 @@ async function listings(q:string, category:string, sort:string, page:number) {
   const {stays,stayReviews}=await database();
   const match=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");
   const filter={
-    ...(category && {category}),
+    ...(category && {category:{$in:matchingCategories(category)}}),
     ...(q && {$or:[{title:match},{address:match},{amenities:match},{companyName:match},{category:match}]})
   };
   const [count,rows]=await Promise.all([
@@ -28,11 +28,11 @@ async function listings(q:string, category:string, sort:string, page:number) {
 export default async function Accommodation({searchParams}:{searchParams:Promise<Query>}) {
   const params=await searchParams;
   const q=String(params.q||"").trim().slice(0,100);
-  const category=stayTypes.find(t=>t===params.type)||"";
+  const category=categoryNames.find(t=>t===params.type)||"";
   const sort=params.sort==="name"||params.sort==="oldest"?params.sort:"newest";
   const page=Math.min(100000,Math.max(1,parseInt(params.page||"1",10)||1));
-  const data=await listings(q,category,sort,page).catch(()=>null);
-  const showPicksOnly=data?.count===0 && !q && !category && page===1 && sort==="newest";
+  const searching=params.q!==undefined || params.type!==undefined || params.sort!==undefined || page>1;
+  const data=await listings(q,searching?category:"Accommodation",sort,page).catch(()=>null);
   const href=(n:number)=>"?"+new URLSearchParams({q,type:category,sort,page:String(n)})+"#results";
   return <>
     <header className={s.hero}>
@@ -41,13 +41,13 @@ export default async function Accommodation({searchParams}:{searchParams:Promise
       <p>Find a courtyard hideaway, a room by the sea or a base for exploring White Town.</p>
     </header>
     <form className={s.search} action={stayDirectory+"#results"}>
-      <label>Where to stay
+      <label>Search
         <input type="search" name="q" placeholder="Property, area or amenity" defaultValue={q} maxLength={100}/>
       </label>
-      <label>Property type
+      <label>Categories
         <select name="type" defaultValue={category}>
-          <option value="">All stays</option>
-          {stayTypes.map(t=><option key={t}>{t}</option>)}
+          <option value="">Select Category</option>
+          {categories.map(({value,label})=><option key={value} value={value}>{label}</option>)}
         </select>
       </label>
       <label>Sort by
@@ -57,15 +57,15 @@ export default async function Accommodation({searchParams}:{searchParams:Promise
           <option value="name">Name A–Z</option>
         </select>
       </label>
-      <button>Find stays <span aria-hidden="true">↗</span></button>
+      <button>Find listings <span aria-hidden="true">↗</span></button>
     </form>
-    {!showPicksOnly && <div className={s.results} id="results">
+    <div className={s.results} id="results">
       <div className={s.heading}>
-        <h2>{category||"Places to stay"} {data && <small>({data.count})</small>}</h2>
-        {(q || category || page>1 || sort!=="newest") && <a href={stayDirectory}>Reset filters</a>}
+        <h2>{searching?(category||"All listings"):"Latest accommodation"} {searching && data && <small>({data.count})</small>}</h2>
+        {searching && <a href={stayDirectory}>Reset filters</a>}
       </div>
       {!data ? <p role="alert">Listings are temporarily unavailable. Please try again later.</p>
-        : !data.rows.length && <p>{q||category||page>1?"No stays found. Try another area or property type.":"No properties published yet."}</p>}
+        : !data.rows.length && <p>{q||category||page>1?"No listings found. Try another area or category.":"No listings published yet."}</p>}
       <div className={s.cards}>
         {data?.rows.map(row=>{
           const id=String(row._id), score=data.scores.get(id);
@@ -88,18 +88,48 @@ export default async function Accommodation({searchParams}:{searchParams:Promise
           </article>;
         })}
       </div>
-      <nav className={s.pages} aria-label="Accommodation pages">
+      {searching && <nav className={s.pages} aria-label="Accommodation pages">
         {page>1 && <a href={href(page-1)}>← Previous</a>}
         {data && data.count>page*12 && <a href={href(page+1)}>Next →</a>}
-      </nav>
-    </div>}
-    {!q && !category && page===1 && <div className={s.picks} id={showPicksOnly?"results":undefined}>
-      <h2>Vascco’s picks</h2>
-      <div className={s.cards}>{picks.map(([name,image])=>
-        <a key={name} href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" Pondicherry")} target="_blank" rel="noopener noreferrer">
-          <img src={image} alt=""/><h3>{name}</h3><span>View on Google Maps ↗</span>
-        </a>
-      )}</div>
-    </div>}
+      </nav>}
+    </div>
+    <article className={s.guide}>
+      <h2>Discover the Perfect Accommodation in Pondicherry</h2>
+      <p>Pondicherry offers diverse accommodations to suit every traveler’s needs, from luxury hotels to budget-friendly options. For the best recommendations, refer to the <a href="http://vascco.in/">Vascco website.</a></p>
+
+      <div className={s.guideCards}>
+        <div>
+          <h3>Luxury Hotels in Pondicherry</h3>
+          <p>For opulence and top-notch amenities, luxury hotels in Pondicherry are unparalleled. Enjoy world-class service, gourmet dining, and stunning views. Check out Vascco for the best luxury hotels.</p>
+        </div>
+
+        <div>
+          <h3>Heritage Hotels in Pondicherry</h3>
+          <p>Stay at a heritage hotel to immerse yourself in Pondicherry’s rich history. These restored colonial buildings blend traditional architecture with modern comforts. Visit Vascco for top-rated heritage hotels.</p>
+        </div>
+
+        <div>
+          <h3>Budget Hotels in Pondicherry</h3>
+          <p>Budget hotels provide comfortable accommodations without breaking the bank. Enjoy essential amenities and friendly service. Vascco offers a comprehensive list of the best budget hotels.</p>
+        </div>
+
+        <div>
+          <h3>Beach Resorts in Pondicherry</h3>
+          <p>Experience coastal getaways at beach resorts offering breathtaking views and private beach access. Explore Vascco’s curated list of beach resorts for an unforgettable stay.</p>
+        </div>
+
+        <div>
+          <h3>Guest Houses in Pondicherry</h3>
+          <p>Guest houses offer a homely atmosphere with personalized service and a cozy environment. Refer to Vascco for the best guest house recommendations.</p>
+        </div>
+
+        <div>
+          <h3>Hostel PG in Pondicherry</h3>
+          <p>For students and backpackers, Hostel PG options are affordable and social. Vascco provides a list of the best Hostel PG accommodations.</p>
+        </div>
+
+      </div>
+      <p>Plan your perfect stay in Pondicherry with Vascco’s recommendations, ensuring a delightful and diverse experience.</p>
+    </article>
   </>;
 }

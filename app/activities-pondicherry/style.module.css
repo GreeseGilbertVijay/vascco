@@ -26,12 +26,13 @@
 .more,.detail a {text-decoration:underline;text-underline-offset:4px}
 .more {margin-top:auto;padding-top:12px}
 .note {margin-top:60px;font-size:15px}
-.detail {grid-template-columns:1.2fr 1fr;gap:5%;align-items:center}
-.detail img {width:100%;border-radius:18px}
+.detail {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:5%;align-items:center}
+.cover,.detail > img {object-fit:cover;object-position:center}
+.detail > img {display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:18px}
 .review {margin-top:22px}
 .detail h1 {margin:8px 0 10px;text-wrap:balance}
 .cover,.map {display:block;width:100%;border:0;border-radius:18px}
-.cover {height:clamp(190px,32vw,460px);object-fit:cover;margin-top:10px}
+.cover {height:clamp(190px,32vw,460px);margin-top:10px}
 .information {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,36%);gap:clamp(24px,4vw,64px);align-items:start}
 .contact {min-width:0;background:white;border:1px solid #dde1ea;border-radius:18px;padding:clamp(16px,2vw,28px);font-size:16px;line-height:1.55}
 .contact > div + div {border-top:1px solid #e6e9ef;margin-top:18px;padding-top:18px}

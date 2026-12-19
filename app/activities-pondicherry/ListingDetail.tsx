@@ -27,7 +27,7 @@ export default async function ListingDetail({params,stay=false}:{params:Promise<
     <div className={s.detail}>
       <img src={photo} alt={item.title}/>
       <div><strong>{item.category}</strong><h1 className="display">{item.title}</h1>
-        {item.companyName && <p>{item.companyName}</p>}
+        {item.companyName && item.companyName!==item.title && <p>{item.companyName}</p>}
         {stay && item.verified && <strong>Vascco verified</strong>}
         {stay && item.nightlyRate && <p>From &#8377;{item.nightlyRate.toLocaleString("en-IN")} per night</p>}
         <a href="#reviews">{list.length?"★ "+(list.reduce((sum,r)=>sum+r.rating,0)/list.length).toFixed(1)+" · Reviews ("+list.length+")":"No ratings yet"}</a>
