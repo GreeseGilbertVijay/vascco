@@ -110,7 +110,7 @@ export default function Header({ home = true, sample = false }: { home?: boolean
     <div className={styles.explore} onClick={close}>
       <div className={styles.photos}>
         {picks.map(([title,id,file]) => (
-          <a key={id} href={(home?"":"/")+"#"+id}>
+          <a key={id} href={id==="activities"?"/activities-pondicherry":(home?"":"/")+"#"+id}>
             <img src={"/"+file} loading="lazy" alt="" />
             <span>{title}</span>
           </a>

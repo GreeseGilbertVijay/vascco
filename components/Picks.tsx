@@ -46,6 +46,7 @@ export default function Picks({ id }: { id: keyof typeof sections }) {
         <span>Vascco’s picks</span>
         <h2 className="display" id={id + "-title"}>{title}</h2>
         <p>{description}</p>
+        {id==="activities" && <a className="btn" href="/activities-pondicherry">See all activities</a>}
       </header>
       <div className={styles.grid}>
         {venues.map(([name, photo, town = "Puducherry"]) => (

@@ -20,7 +20,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable} is-loading`}>
       <head>
-        <style>{'@view-transition { navigation: auto; }'}</style>
         <script dangerouslySetInnerHTML={{ __html: `
           (() => {
             if (!document.referrer.startsWith(location.origin + "/")) return;

@@ -30,6 +30,8 @@ button { font: inherit; cursor: pointer; }
 @keyframes page-leave {
   to { opacity: 0; transform: translateY(-10px); }
 }
+@view-transition { navigation: auto; }
+
 @keyframes page-arrive {
   from { opacity: 0; transform: translateY(clamp(12px, 2.5vh, 24px)); }
 }

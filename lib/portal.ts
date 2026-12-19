@@ -1,4 +1,5 @@
 ﻿import { MongoClient } from "mongodb";
+import type { Activity, Review } from "./activities";
 import nodemailer from "nodemailer";
 import type { EventInfo } from "./events";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
@@ -37,6 +38,8 @@ async function initialize() {
   const users = db.collection("vascco_users");
   const records = db.collection("vascco_records");
   const events = db.collection<EventInfo>("vascco_events");
+  const activities=db.collection<Activity>("vascco_activities");
+  const reviews=db.collection<Review>("vascco_activity_reviews");
   const limits = db.collection<{_id:string, count:number, expires:Date}>("vascco_limits");
   try {
     await users.createIndex({email:1}, {unique:true});
@@ -48,7 +51,8 @@ async function initialize() {
     if (hash) await users.updateOne({email:rootEmail}, {$setOnInsert:{
       email:rootEmail, name:"SuperAdmin", role:"superadmin", hash, created:new Date()
     }}, {upsert:true});
-    return {users, records, limits, events};
+    await reviews.createIndex({activity:1,author:1},{unique:true});
+    return {users, records, limits, events, activities, reviews};
   } catch (error) {
     // Log only diagnostic codes. Driver messages can contain connection details.
     const failure = error as {name?:string; code?:string|number; cause?:{code?:string}};
