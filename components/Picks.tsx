@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./Picks.module.css";
 
-const stays = [
+export const stays = [
   ["Radisson Resort Pondicherry Bay", "/stay-1.jpg"],
   ["Maison Perumal", "/stay-2.jpg"],
   ["Grand Hotel D’Europe", "/stay-3.jpg"],
@@ -46,6 +46,7 @@ export default function Picks({ id }: { id: keyof typeof sections }) {
         <span>Vascco’s picks</span>
         <h2 className="display" id={id + "-title"}>{title}</h2>
         <p>{description}</p>
+        {id==="stays" && <a className="btn" href="/accommodation-pondicherry">Browse accommodation</a>}
         {id==="activities" && <a className="btn" href="/activities-pondicherry">See all activities</a>}
       </header>
       <div className={styles.grid}>

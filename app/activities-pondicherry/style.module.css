@@ -71,3 +71,6 @@
 .detailsContact {margin-top:20px;padding-top:16px;border-top:1px solid #dde1ea;display:grid;gap:14px;line-height:1.5}
 .detailsContact > div > h3 {display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:3px}
 .detail .detailsContact a {display:block;width:fit-content;max-width:100%;margin-top:0;color:#145d95}
+
+.amenities {display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-bottom:24px}
+.amenities li {padding:8px 14px;background:#e5f2ee;border-radius:20px;color:#17594c;font-size:14px}

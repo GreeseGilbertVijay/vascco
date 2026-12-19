@@ -36,7 +36,7 @@ export default function ExplorePondy() {
             </summary>
             <div className={styles.guide}>
               <p>{guide}</p>
-              {photo === "stay" && <a href="#stays">See Vascco’s picks ↓</a>}
+              {photo === "stay" && <a href="/accommodation-pondicherry">Browse accommodation</a>}
               {photo === "wine" && <a href="#wine-and-dine">See dining picks ↓</a>}
               {photo === "activities" && <a href="/activities-pondicherry">See all activities ↓</a>}
               {photo === "places" && <small>

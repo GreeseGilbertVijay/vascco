@@ -39,6 +39,8 @@ async function initialize() {
   const records = db.collection("vascco_records");
   const events = db.collection<EventInfo>("vascco_events");
   const activities=db.collection<Activity>("vascco_activities");
+  const stays=db.collection<Activity>("vascco_accommodation");
+  const stayReviews=db.collection<Review>("vascco_accommodation_reviews");
   const reviews=db.collection<Review>("vascco_activity_reviews");
   const limits = db.collection<{_id:string, count:number, expires:Date}>("vascco_limits");
   try {
@@ -52,7 +54,8 @@ async function initialize() {
       email:rootEmail, name:"SuperAdmin", role:"superadmin", hash, created:new Date()
     }}, {upsert:true});
     await reviews.createIndex({activity:1,author:1},{unique:true});
-    return {users, records, limits, events, activities, reviews};
+    await stayReviews.createIndex({activity:1,author:1},{unique:true});
+    return {users, records, limits, events, activities, reviews, stays, stayReviews};
   } catch (error) {
     // Log only diagnostic codes. Driver messages can contain connection details.
     const failure = error as {name?:string; code?:string|number; cause?:{code?:string}};

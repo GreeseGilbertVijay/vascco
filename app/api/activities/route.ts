@@ -3,7 +3,7 @@ import { Binary, ObjectId } from "mongodb";
 import sharp from "sharp";
 import sanitize from "sanitize-html";
 import { current, database } from "@/lib/portal";
-import { types, directory } from "@/lib/activities";
+import { types as activityTypes, directory as activityDirectory, stayDirectory, stayTypes } from "@/lib/activities";
 import { verifyCaptcha } from "@/lib/recaptcha";
 import { recaptchaEnabled } from "@/lib/recaptcha-config";
 
@@ -37,30 +37,35 @@ export async function POST(req:NextRequest) {
     const field=(key:string)=>String(data.get(key)||"").trim();
     if (recaptchaEnabled && !await verifyCaptcha(field("captcha"),id===null?"publish_activity":"review_activity"))
       return fail("Verification failed. Please retry.",403);
-    const {activities,reviews}=await database();
+    const stay=field("kind")==="accommodation";
+    const directory=stay?stayDirectory:activityDirectory;
+    const types=stay?stayTypes:activityTypes;
+    const db=await database();
+    const activities=stay?db.stays:db.activities;
+    const reviews=stay?db.stayReviews:db.reviews;
     if (id!==null) {
-      if (!ObjectId.isValid(id)) return fail("Invalid activity.");
+      if (!ObjectId.isValid(id)) return fail("Invalid listing.");
       const activity=new ObjectId(id), rating=Number(field("rating")), comment=field("comment");
       if (!Number.isInteger(rating)||rating<1||rating>5||!comment||comment.length>2000)
         return fail("Choose a rating and write a review.");
-      if (!await activities.findOne({_id:activity},{projection:{_id:1}})) return fail("Activity unavailable.",404);
+      if (!await activities.findOne({_id:activity},{projection:{_id:1}})) return fail("Listing unavailable.",404);
       await reviews.updateOne({activity,author:user._id},
         {$set:{rating,comment,name:user.name,created:new Date()}},{upsert:true});
       return NextResponse.json({url:directory+"/"+id+"#reviews"});
     }
     const target=field("activityId");
-    if (data.has("activityId") && !ObjectId.isValid(target)) return fail("Invalid activity.");
+    if (data.has("activityId") && !ObjectId.isValid(target)) return fail("Invalid listing.");
     if (field("action")==="delete") {
-      if (!target) return fail("Missing activity.");
+      if (!target) return fail("Missing listing.");
       const activity=new ObjectId(target);
       const result=await activities.deleteOne({_id:activity});
-      if (!result.deletedCount) return fail("Activity unavailable.",404);
+      if (!result.deletedCount) return fail("Listing unavailable.",404);
       await reviews.deleteMany({activity});
       return NextResponse.json({deleted:true});
     }
     const title=field("title"), category=field("category"), address=field("address");
     const companyName=field("companyName");
-    if (!companyName||companyName.length>140) return fail("Enter a company name of up to 140 characters.");
+    if ((!stay&&!companyName)||companyName.length>140) return fail("Enter a company name of up to 140 characters.");
     const phone=field("phone"), hours=field("hours"), about=field("about");
     const mapLocation=field("mapLocation");
     if (mapLocation.length>500) return fail("Shorten the map location.");
@@ -72,7 +77,7 @@ export async function POST(req:NextRequest) {
     }));
     const links=field("links").split(/\s+/).filter(Boolean);
     if (!types.includes(category)||!title||title.length>140||!address||address.length>500||
-        !hours||hours.length>500||!about||about.length>6000) return fail("Check the activity details.");
+        !hours||hours.length>500||!about||about.length>6000) return fail("Check the listing details.");
     if (!/^[+()0-9 .-]{7,24}$/.test(phone)||phone.replace(/\D/g,"").length<7) return fail("Check the phone number.");
     if (links.length>10||!links.every(validLink)) return fail("Use up to ten HTTPS website links.");
     const cover=data.get("banner"), card=data.get("image");
@@ -83,7 +88,12 @@ export async function POST(req:NextRequest) {
       if (card instanceof File && card.size) image=await readImage(card);
       if (cover && typeof cover!=="string" && cover.size) banner=await readImage(cover);
     } catch { return fail("Choose valid JPG, PNG or WebP images up to 4 MB combined."); }
-    const fields={title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
+    const nightlyRate=field("nightlyRate")?Number(field("nightlyRate")):null;
+    const amenities=field("amenities");
+    if (stay && (amenities.length>1000 || (nightlyRate!==null &&
+      (!Number.isSafeInteger(nightlyRate)||nightlyRate<1||nightlyRate>10000000))))
+      return fail("Check the nightly rate and amenities.");
+    const fields={...(stay && {nightlyRate,amenities,verified:field("verified")==="on"}),title,companyName,category,address,addressHtml,mapLocation,phone,hours,hoursHtml,links,about,aboutHtml,
       ...(banner && {banner,hasBanner:true})};
     if (target) {
       const remove=!banner && field("removeBanner")==="on";
@@ -91,7 +101,7 @@ export async function POST(req:NextRequest) {
         $set:{...fields,...(image && {image}),...((image||banner||remove) && {imageVersion:Date.now()})},
         ...(remove && {$unset:{banner:"" as const,hasBanner:"" as const}})
       });
-      if (!result.matchedCount) return fail("Activity unavailable.",404);
+      if (!result.matchedCount) return fail("Listing unavailable.",404);
       return NextResponse.json({url:directory+"/"+target});
     }
     if (!image) return fail("Choose a card image.");

@@ -6,13 +6,13 @@ import { site } from "@/content/site";
 import styles from "./Header.module.css";
 
 const picks = [
-  ["Stays", "stays", "stay-1.jpg"],
+  ["Accommodation", "stays", "stay-1.jpg"],
   ["Wine & Dine", "wine-and-dine", "dining-1.webp"],
   ["Activities", "activities", "activity-1.webp"],
 ];
 const publications = site.nav.filter(item => item.publication);
 const pages = site.nav.filter(item => !item.publication && !item.href.startsWith("#"));
-const mediaLabel = "PUBLICATIONS & MEDIA";
+const mediaLabel = "Publications & Media";
 const sections = site.nav.filter(item => item.href.startsWith("#"));
 
 export default function Header({ home = true, sample = false }: { home?: boolean; sample?: boolean }) {
@@ -110,7 +110,7 @@ export default function Header({ home = true, sample = false }: { home?: boolean
     <div className={styles.explore} onClick={close}>
       <div className={styles.photos}>
         {picks.map(([title,id,file]) => (
-          <a key={id} href={id==="activities"?"/activities-pondicherry":(home?"":"/")+"#"+id}>
+          <a key={id} href={id==="stays"?"/accommodation-pondicherry":id==="activities"?"/activities-pondicherry":(home?"":"/")+"#"+id}>
             <img src={"/"+file} loading="lazy" alt="" />
             <span>{title}</span>
           </a>

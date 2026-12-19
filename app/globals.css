@@ -15,7 +15,8 @@
 html { -webkit-font-smoothing: antialiased; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.is-loading, .is-loading body { overflow: hidden; }
+html.is-loading:has(.preloader:not(.done)),
+html.is-loading body:has(.preloader:not(.done)) { overflow: hidden; }
 body {
   background: var(--paper);
   color: var(--ink-2);

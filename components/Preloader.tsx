@@ -15,26 +15,36 @@ export default function Preloader({ home = false }: { home?: boolean }) {
     const duration = reduced ? 300 : 1800;
     const start = performance.now();
     let raf = 0;
+    let finishTimer: ReturnType<typeof setTimeout>;
+    let hideTimer: ReturnType<typeof setTimeout>;
+    const finish = () => {
+      clearTimeout(safety);
+      clearTimeout(finishTimer);
+      cancelAnimationFrame(raf);
+      setDone(true);
+      document.documentElement.classList.remove("is-loading");
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) target.scrollIntoView();
+      else window.scrollTo(0, 0);
+      window.dispatchEvent(new Event("vascco:loaded"));
+      hideTimer = setTimeout(() => setGone(true), reduced ? 200 : 1000);
+    };
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       setPct(Math.round(eased * 100));
       if (t < 1) raf = requestAnimationFrame(tick);
-      else
-        setTimeout(() => {
-          setDone(true);
-          document.documentElement.classList.remove("is-loading");
-          const target = document.getElementById(window.location.hash.slice(1));
-          if (target) target.scrollIntoView();
-          else window.scrollTo(0, 0);
-          window.dispatchEvent(new Event("vascco:loaded"));
-          setTimeout(() => setGone(true), reduced ? 200 : 1000);
-        }, 250);
+      else finishTimer = setTimeout(finish, 250);
     };
     raf = requestAnimationFrame(tick);
     // Never trap visitors behind the loader.
-    const safety = setTimeout(() => document.documentElement.classList.remove("is-loading"), 6000);
-    return () => { cancelAnimationFrame(raf); clearTimeout(safety); };
+    const safety = setTimeout(finish, 6000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(safety);
+      clearTimeout(finishTimer);
+      clearTimeout(hideTimer);
+    };
   }, []);
 
   if (gone) return null;
